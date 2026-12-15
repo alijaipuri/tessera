@@ -114,29 +114,25 @@ def cmd_serve(a):
 
 def cmd_harness(a):
     from .harness import data as D
-    from .harness.engine import Config, Harness
-    from .harness.store import load_state, save_state, write_db
+    from .harness.store import load_state
     if a.action == "backfill":
+        from .firstrun import backfill
         uni = a.symbols.split(",") if a.symbols else D.load_universe()
         print(_c(f"━━ downloading {a.days:.0f} days of 5m bars + funding for {len(uni)} instruments (Bybit public data) ━━", "1;35"))
-        panel, funding = {}, {}
-        for s in uni:
-            panel[s] = D.history(s, a.days)
-            funding[s] = D.funding_history(s, int(panel[s][0, 0]))
-            print(f"   {s:<10} {len(panel[s]):>6} bars · {len(funding[s]):>4} funding settlements")
-        ts, al = D.align(panel)
-        h = Harness(al, ts, Config(mode=a.mode, primary=a.primary, evolution=not a.no_evolution), funding=funding)
-        t0 = time.perf_counter()
-        print(_c("━━ walk-forward backfill: train → forecast → calibrate → decide → paper trade → score ━━", "1;35"))
+        t0 = [0.0]
 
-        def prog(t, n):
+        def dl(i, n, s, bars, fund):
+            print(f"   {s:<10} {bars:>6} bars · {fund:>4} funding settlements")
+            if i == n:
+                print(_c("━━ walk-forward backfill: train → forecast → calibrate → decide → paper trade → score ━━", "1;35"))
+                t0[0] = time.perf_counter()
+
+        def prog(h, t, n):
             champ = h.evo.champion["id"] if h.evo else "-"
             print(f"\r   {t / n:6.1%}  bars {t:,}/{n:,}  trades {len(h.trades)}  validated "
                   f"{sum(h.validated.values())}/{len(h.syms)}  EVO champion {champ}", end="", flush=True)
-        h.backfill(prog)
-        print(f"\n   done in {time.perf_counter() - t0:.0f}s")
-        save_state(h)
-        rows = write_db(h)
+        h, rows = backfill(a.days, uni, mode=a.mode, primary=a.primary, evolution=not a.no_evolution, on_download=dl, on_progress=prog)
+        print(f"\n   done in {time.perf_counter() - t0[0]:.0f}s")
         print(f"   saved state + {rows:,} forecast rows to data/harness/")
         h_ = h
     else:
@@ -278,6 +274,9 @@ def main(argv=None):
     st = sub.add_parser("site", help="export the public research snapshot for the website (docs/data/)")
     st.add_argument("--out", default="docs/data/snapshot.json")
     st.set_defaults(fn=cmd_site)
+    ap_ = sub.add_parser("app", help="open the desktop app (needs: pip install pywebview)")
+    ap_.add_argument("--selftest", action="store_true", help="start the engine headless, check it, exit")
+    ap_.set_defaults(fn=lambda a: sys.exit(__import__("tessera.desktop", fromlist=["main"]).main(["--selftest"] if a.selftest else [])))
 
     d = sub.add_parser("demo", help="run the whole pipeline end to end")
     d.add_argument("--seconds", type=float, default=1800)

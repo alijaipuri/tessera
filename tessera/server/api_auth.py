@@ -25,6 +25,19 @@ def _ip(scope) -> str | None:
     return c[0] if c else None
 
 
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def _local_host(scope) -> bool:
+    """Is the Host header a loopback name? A page on another site can point its own domain at 127.0.0.1
+    (DNS rebinding) and then talk to us same-origin, so local-mode admin also requires a local Host."""
+    import os
+    host = (_header(scope, b"host") or "").strip().lower()
+    name = host[1:host.index("]")] if host.startswith("[") and "]" in host else host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+    extra = {h.strip().lower() for h in os.environ.get("TESSERA_ALLOWED_HOSTS", "").split(",") if h.strip()}
+    return name in LOCAL_HOSTS | extra
+
+
 def _cookie(scope) -> str | None:
     for k, v in scope.get("headers", []):
         if k == b"cookie":
@@ -56,6 +69,8 @@ class AccessControl:
         need = A.required_role("GET" if method == "WS" else method, path)
         ip = _ip(scope)
         user = A.resolve(_cookie(scope), ip)
+        if user and user.get("local") and A.mode() == "auto" and not _local_host(scope):
+            user = None                                  # local mode only for requests addressed to localhost
         scope.setdefault("state", {})["user"] = user
 
         async def deny(code, msg):
@@ -180,7 +195,7 @@ def setup(req: Request, body: dict = Body(...)):
     """Create the first admin. Only while no users exist, and only from this machine (not through a proxy)."""
     if A.n_users() > 0:
         raise HTTPException(409, "already set up")
-    if not A.is_loopback(_ip(req.scope)):
+    if not A.is_loopback(_ip(req.scope)) or not _local_host(req.scope):
         raise HTTPException(403, "first-time setup is only allowed from this machine")
     try:
         uid = A.create_user(str(body.get("username", "")), str(body.get("password", "")), "admin")

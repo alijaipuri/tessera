@@ -10,24 +10,34 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 import time
 
 import numpy as np
 
 HERE = os.path.dirname(__file__)
 SRC = os.path.join(HERE, "book.cpp")
-LIB = os.path.join(HERE, "libpbook.dylib" if platform.system() == "Darwin" else "libpbook.so")
+_EXT = {"Darwin": "dylib", "Windows": "dll"}.get(platform.system(), "so")
+LIB = os.path.join(HERE, f"libpbook.{_EXT}")
 _lib = None
 
 
 def build(force: bool = False) -> str:
-    if not force and os.path.exists(LIB) and os.path.getmtime(LIB) >= os.path.getmtime(SRC):
+    """Path to the compiled book: the copy shipped with the package (the desktop app ships one), else build it,
+    into the package folder when writable, otherwise into data/native/ (an installed app's folder is read-only)."""
+    frozen = getattr(sys, "frozen", False)
+    if not force and os.path.exists(LIB) and (frozen or os.path.getmtime(LIB) >= os.path.getmtime(SRC)):
         return LIB
+    out = LIB if os.access(HERE, os.W_OK) and not frozen else os.path.abspath(os.path.join("data", "native", os.path.basename(LIB)))
+    if not force and out != LIB and os.path.exists(out):
+        return out
     cxx = shutil.which("clang++") or shutil.which("g++")
     if not cxx:
-        raise RuntimeError("no C++ compiler found (clang++ / g++)")
-    subprocess.run([cxx, "-O3", "-std=c++17", "-shared", "-fPIC", "-o", LIB, SRC], check=True)
-    return LIB
+        raise RuntimeError("no C++ compiler found (clang++ / g++), so the native order book is unavailable")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    extra = ["-static"] if platform.system() == "Windows" else []
+    subprocess.run([cxx, "-O3", "-std=c++17", "-shared", "-fPIC", *extra, "-o", out, SRC], check=True)
+    return out
 
 
 def lib():

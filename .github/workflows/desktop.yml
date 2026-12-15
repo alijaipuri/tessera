@@ -1,0 +1,97 @@
+name: desktop
+
+# Builds the desktop app for macOS (Apple Silicon + Intel) and Windows, checks each build with --selftest,
+# and publishes them to a GitHub Release when a version tag (v*) is pushed.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, name: mac-arm64 }
+          - { os: macos-15-intel, name: mac-x64 }
+          - { os: windows-latest, name: win-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt numba pywebview pyinstaller
+      - name: Native order book (macOS)
+        if: runner.os == 'macOS'
+        run: clang++ -O3 -std=c++17 -shared -fPIC -o tessera/native/libpbook.dylib tessera/native/book.cpp
+      - name: Native order book (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) {
+            choco install mingw -y --no-progress
+            $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;C:\tools\mingw64\bin;$env:PATH"
+          }
+          g++ -O3 -std=c++17 -shared -static -o tessera/native/libpbook.dll tessera/native/book.cpp
+      - name: Build app
+        run: pyinstaller --noconfirm --clean desktop/tessera.spec
+      - name: Selftest (macOS)
+        if: runner.os == 'macOS'
+        run: dist/Tessera.app/Contents/MacOS/Tessera --selftest
+      - name: Selftest (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\Tessera\Tessera.exe -ArgumentList "--selftest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "selftest failed with exit code $($p.ExitCode)" }
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p out dmg
+          ditto -c -k --sequesterRsrc --keepParent dist/Tessera.app "out/Tessera-${{ matrix.name }}.zip"
+          cp -R dist/Tessera.app dmg/
+          ln -s /Applications dmg/Applications
+          for i in 1 2 3 4; do
+            hdiutil create -volname "Tessera" -srcfolder dmg -ov -format UDZO -fs HFS+ "out/Tessera-${{ matrix.name }}.dmg" && break
+            echo "hdiutil busy, retrying"; sleep 8
+          done
+          test -f "out/Tessera-${{ matrix.name }}.dmg"
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          $v = python -c "import tessera; print(tessera.__version__)"
+          & $iscc "/DAppVersion=$v" desktop\tessera.iss
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item dist\Tessera-win-x64.exe out\
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tessera-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, merge-multiple: true }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la artifacts
+          (cd artifacts && sha256sum * > SHA256SUMS.txt)
+          gh release create "${GITHUB_REF_NAME}" artifacts/* --title "Tessera ${GITHUB_REF_NAME#v}: desktop app" --notes-file desktop/RELEASE_NOTES.md

@@ -38,6 +38,7 @@ RANK = {None: 0, "viewer": 1, "member": 2, "admin": 3}
 POLICY = [
     ("*", "/api/auth/", None),                      # login, logout, signup, me: handled inside
     ("POST", "/api/t/control", "admin"),
+    ("POST", "/api/t/setup", "admin"),
     ("POST", "/api/x/config", "admin"),
     ("POST", "/api/x/universe", "admin"),
     ("POST", "/api/x/exec/", "admin"),

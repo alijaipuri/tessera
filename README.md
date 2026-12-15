@@ -6,28 +6,47 @@
 It forecasts, validates, executes and self-improves, and shows every number it relies on.</p>
 
 <p align="center">
-  <a href="https://alijaipuri.github.io/tessera/?v=4"><b>Website &amp; live demo</b></a> ·
-  <a href="https://alijaipuri.github.io/tessera/?v=4#watch">Watch it run (2½ min video)</a> ·
+  <a href="https://alijaipuri.github.io/tessera/?v=5"><b>Website &amp; live demo</b></a> ·
+  <a href="https://alijaipuri.github.io/tessera/?v=5#watch">Watch it run (2½ min video)</a> ·
+  <a href="#download"><b>Download the app</b></a> ·
   <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
   <a href="#quickstart">Run it locally</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/alijaipuri/tessera/actions/workflows/ci.yml"><img src="https://github.com/alijaipuri/tessera/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/alijaipuri/tessera/releases/latest"><img src="https://img.shields.io/github/v/release/alijaipuri/tessera?label=app&color=b8975e" alt="Latest app release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-b8975e" alt="MIT licence"></a>
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-4f8be0" alt="Python 3.11 | 3.12">
 </p>
 
-<p align="center"><a href="https://alijaipuri.github.io/tessera/?v=4#watch"><img src="docs/img/video-preview.jpg" width="820" alt="Watch Tessera running: 2½ minute video walkthrough"></a><br><sub>Click to watch the full terminal running on live data, in chapters.</sub></p>
+<p align="center"><a href="https://alijaipuri.github.io/tessera/?v=5#watch"><img src="docs/img/video-preview.jpg" width="820" alt="Watch Tessera running: 2½ minute video walkthrough"></a><br><sub>Click to watch the full terminal running on live data, in chapters.</sub></p>
+
+## Download
+
+The full terminal as a desktop app. No Python or terminal needed: install it, open it, and on first launch it downloads three weeks of history and trains its models (about 5–10 minutes, once).
+
+| Platform | Installer |
+|---|---|
+| macOS · Apple Silicon (M1 and later) | [**Tessera-mac-arm64.dmg**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-mac-arm64.dmg) |
+| macOS · Intel | [**Tessera-mac-x64.dmg**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-mac-x64.dmg) |
+| Windows 10 / 11 (64-bit) | [**Tessera-win-x64.exe**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-win-x64.exe) |
+
+**First launch:** the builds aren't code-signed yet, so your system asks once.
+- **macOS:** drag Tessera to Applications and open it, then go to **System Settings › Privacy & Security** and click **Open Anyway** (on macOS 14 and earlier, right-click › Open also works).
+- **Windows:** if SmartScreen appears, click **More info › Run anyway**. No administrator rights needed.
+
+Your models, settings, keys and trades stay in a private folder in your account (`~/Library/Application Support/Tessera` or `%APPDATA%\Tessera`), never inside the app. The engine only listens to this computer and stops when you close the window. All builds and checksums: [releases](https://github.com/alijaipuri/tessera/releases).
 
 ## Use it
 
 | | How | What you get |
 |---|---|---|
-| **0. Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/?v=4#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
-| **1. Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/?v=4)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
-| **2. Full terminal in your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 21 days of six markets (about 5 minutes) and opens the terminal. Markets start out unvalidated, so it watches until a model earns the right to trade. Free within GitHub's monthly Codespaces allowance. |
-| **3. On your computer** | [Quickstart](#quickstart) below, or Docker | Everything, including accounts for sharing it with others. |
+| **Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/?v=5#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
+| **Desktop app** | [Download](#download) for macOS or Windows | The full terminal in its own window, with your data kept on your computer. |
+| **Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/?v=5)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
+| **In your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 21 days of six markets (about 5 minutes) and opens the terminal. Markets start out unvalidated, so it watches until a model earns the right to trade. Free within GitHub's monthly Codespaces allowance. |
+| **From source** | [Quickstart](#quickstart) below, or Docker | Everything, including accounts for sharing it with others. |
 
 > Live market data comes from public exchange APIs. Bybit isn't available in some countries (including the US); there the website's demo falls back to Coinbase prices, and the terminal needs a network where Bybit is reachable.
 
@@ -338,7 +357,8 @@ python -m tessera research data/session.itch         # alpha research
 python -m tessera backtest --suite                   # latency & toxicity sweeps
 
 python -m tessera site                                # refresh the website's snapshot (docs/data/snapshot.json)
-python -m pytest -q                                   # 38 tests
+pip install pywebview && python -m tessera app        # the desktop app, from source
+python -m pytest -q                                   # 40 tests
 ```
 
 **Terminal keys:** `/` command line (`ask SOL`, `lab momentum ETH 60`, `primary evo`, `alerts`, `notify`, `ledger`, `risk`, `config`, `keys`, `universe`, `run <label>`, `report`, `kill`),

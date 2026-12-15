@@ -217,6 +217,17 @@ const CHAPTERS = [["Markets", 0.5], ["Ask any market", 24.7], ["Evaluation", 34.
   v.addEventListener("timeupdate", mark); v.addEventListener("seeked", mark); mark();
 })();
 
+// ================================================================ download: highlight this computer's installer
+(async function pickInstaller() {
+  const ua = navigator.userAgent, plat = navigator.userAgentData?.platform || navigator.platform || "";
+  let os = /Win/i.test(plat) || /Windows/i.test(ua) ? "win" : /Mac/i.test(plat) || /Mac OS X/i.test(ua) ? "mac" : null;
+  if (os === "mac") {
+    os = "mac-arm";                                       // Apple Silicon unless the browser says otherwise
+    try { const h = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]); if (h?.architecture === "x86") os = "mac-intel"; } catch (_) { /* keep default */ }
+  }
+  document.querySelector(`.dlc[data-os="${os}"]`)?.classList.add("mine");
+})();
+
 // ================================================================ boot
 (async function boot() {
   try { SNAP = await getJSON("data/snapshot.json"); renderSnapshot(); } catch (e) { $("hAsOf").textContent = "Snapshot unavailable."; }

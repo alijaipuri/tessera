@@ -27,8 +27,8 @@ def _cached(key, ttl, fn):
 
 
 def start_engine() -> None:
-    """Load the backfilled harness and start the live forward test (if enabled)."""
-    from ..harness.live import LiveEngine
+    """Load the backfilled harness and start the live forward test (if enabled).
+    With no saved state and TESSERA_AUTOSETUP=1 (the desktop app), first-run setup starts by itself."""
     from ..harness.store import load_state
     try:
         h = load_state()
@@ -37,14 +37,42 @@ def start_engine() -> None:
         return
     if h is None:
         STATE["error"] = "No harness state yet. Run:  python -m tessera harness backfill"
+        if os.environ.get("TESSERA_AUTOSETUP") == "1":
+            start_setup()
         return
-    STATE["harness"] = h
+    _attach(h)
+
+
+def _attach(h) -> None:
+    from ..harness.live import LiveEngine
     eng = LiveEngine(h)
-    STATE["engine"] = eng
+    STATE["harness"], STATE["engine"], STATE["error"] = h, eng, None
     if os.environ.get("TESSERA_LIVE", "1") != "0":
         eng.start()
     else:
         eng.status = "offline (TESSERA_LIVE=0)"
+
+
+def start_setup() -> bool:
+    from .. import firstrun
+    return firstrun.start(after=_attach)
+
+
+@router.get("/setup")
+def setup_status():
+    from .. import firstrun
+    p = dict(firstrun.PROGRESS)
+    t0 = p.pop("t0")
+    return {**p, "needed": STATE["harness"] is None, "elapsed": round(time.time() - t0) if t0 else 0,
+            "days": firstrun.DEFAULT_DAYS, "symbols": len(D.load_universe())}
+
+
+@router.post("/setup")
+def setup_begin():
+    if STATE["harness"] is not None:
+        raise HTTPException(409, "already set up")
+    start_setup()
+    return setup_status()
 
 
 def _need():

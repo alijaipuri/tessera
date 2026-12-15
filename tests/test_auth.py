@@ -22,7 +22,7 @@ def _client(ip="203.0.113.9", headers=None):
         if scope["type"] in ("http", "websocket"):
             scope = {**scope, "client": (ip, 50000)}
         await app(scope, receive, send)
-    c = TestClient(at_ip)                            # no `with`: the live engines are not started
+    c = TestClient(at_ip, base_url="http://localhost:8000")   # no `with`: the live engines are not started
     c.headers.update(headers or {})
     return c
 
@@ -126,3 +126,44 @@ def test_websocket_requires_sign_in(fresh):
     with _client().websocket_connect("/ws") as ws:
         with pytest.raises(Exception):
             ws.receive_text()
+
+
+def test_dns_rebinding_guard(tmp_path, monkeypatch):
+    """Local mode is admin, so it must only answer requests addressed to localhost: a hostile page that points
+    its own domain at 127.0.0.1 gets nothing, and can't create the first admin either."""
+    monkeypatch.setattr(db, "PATH", str(tmp_path / "t.db"))
+    monkeypatch.setenv("TESSERA_AUTH", "auto")
+    local = _client("127.0.0.1")
+    assert local.get("/api/auth/me").json()["user"]["local"] is True
+    for host in ("localhost:8000", "127.0.0.1:8000", "[::1]:8000"):
+        assert local.get("/api/auth/me", headers={"Host": host}).json()["user"]["local"] is True, host
+    evil = {"Host": "rebind.attacker.example"}
+    assert local.get("/api/auth/me", headers=evil).json()["user"] is None
+    assert local.get("/api/t/state", headers=evil).status_code == 401
+    r = local.post("/api/auth/setup", headers={**W, **evil}, json={"username": "mallory", "password": "x" * 12})
+    assert r.status_code == 403 and A.n_users() == 0
+    monkeypatch.setenv("TESSERA_ALLOWED_HOSTS", "tessera.lan")
+    assert local.get("/api/auth/me", headers={"Host": "tessera.lan"}).json()["user"]["local"] is True
+
+
+def test_first_run_setup_policy(tmp_path, monkeypatch):
+    """Anyone allowed in can watch setup progress; only an admin can start it."""
+    from tessera.server import terminal
+    monkeypatch.setattr(db, "PATH", str(tmp_path / "t.db"))
+    monkeypatch.setenv("TESSERA_AUTH", "on")
+    monkeypatch.setenv("TESSERA_PUBLIC", "1")
+    monkeypatch.setattr(terminal, "STATE", {"engine": None, "harness": None, "error": None})
+    started = []
+    monkeypatch.setattr(terminal, "start_setup", lambda: started.append(1) or True)
+    anon = _client()
+    s = anon.get("/api/t/setup").json()
+    assert s["needed"] is True and s["running"] is False and s["days"] > 0
+    assert anon.post("/api/t/setup", headers=W).status_code == 401 and not started
+    A.create_user("member1", "m" * 12, "member")
+    m = _client()
+    m.post("/api/auth/login", headers=W, json={"username": "member1", "password": "m" * 12})
+    assert m.post("/api/t/setup", headers=W).status_code == 403 and not started
+    A.create_user("admin1", "a" * 12, "admin")
+    a = _client()
+    a.post("/api/auth/login", headers=W, json={"username": "admin1", "password": "a" * 12})
+    assert a.post("/api/t/setup", headers=W).status_code == 200 and started == [1]
