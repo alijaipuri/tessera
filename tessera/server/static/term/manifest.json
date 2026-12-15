@@ -1,0 +1,10 @@
+{
+  "name": "Tessera",
+  "short_name": "Tessera",
+  "description": "Research terminal: calibrated forecasts, validation and execution on live market data",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d15",
+  "theme_color": "#090d15",
+  "icons": [{ "src": "/static/term/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

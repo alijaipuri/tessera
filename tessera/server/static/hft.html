@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera · Exchange simulator</title>
+<link rel="icon" href="/static/term/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<header class="top">
+  <a class="brand" href="/" style="text-decoration:none">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="6" y="6" width="9" height="9" fill="#b8975e"/><rect x="17.5" y="6.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="6.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="17.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/></g></svg>
+    <div><div class="wm">TESSERA</div><div class="sub">Exchange simulator · ITCH 5.0 · L3 book · GLFT market maker</div></div>
+  </a>
+  <nav class="tabs">
+    <button data-tab="live" class="active">Live sim</button>
+    <button data-tab="research">Research</button>
+    <button data-tab="latency">Latency</button>
+    <button data-tab="backtest">Backtest</button>
+    <a href="/" style="display:flex;align-items:center;padding:0 12px;color:var(--text-secondary);text-decoration:none;font-size:12.5px;font-weight:500">← Terminal</a>
+  </nav>
+  <div class="hud">
+    <div class="eps" id="eps"></div>
+    <div class="pill" id="status"><span class="dot"></span><span id="statusTxt">CONNECTING</span></div>
+    <div class="clock" id="clock">--:--:--.---</div>
+  </div>
+</header>
+
+<main>
+<!-- ======================================================== LIVE -->
+<section id="tab-live" class="tab active">
+  <div class="kpis">
+    <div class="panel kpi hero"><div class="lbl">Total P&amp;L</div><div class="val" id="k-total">—</div></div>
+    <div class="panel kpi"><div class="lbl">Spread capture</div><div class="val" id="k-spread">—</div></div>
+    <div class="panel kpi"><div class="lbl">Rebates</div><div class="val" id="k-reb">—</div></div>
+    <div class="panel kpi"><div class="lbl">Inventory P&amp;L</div><div class="val" id="k-inv">—</div></div>
+    <div class="panel kpi"><div class="lbl">Position</div><div class="val" id="k-pos">—</div><div class="meter"><span id="k-posbar"></span></div></div>
+    <div class="panel kpi"><div class="lbl">Fills · volume</div><div class="val" id="k-fills">—</div></div>
+    <div class="panel kpi"><div class="lbl">Sharpe (ann.)</div><div class="val" id="k-sharpe">—</div></div>
+    <div class="panel kpi"><div class="lbl">Max drawdown</div><div class="val" id="k-dd">—</div></div>
+    <div class="panel kpi"><div class="lbl">Markout 1s</div><div class="val" id="k-mk">—</div></div>
+    <div class="panel kpi"><div class="lbl">Engine p50 · p99</div><div class="val" id="k-lat">—</div></div>
+  </div>
+
+  <div class="live-grid">
+    <div class="col">
+      <div class="panel ladder-panel"><h3>ORDER BOOK · L3 <span class="hint" id="restingTxt"></span></h3><div id="ladder"></div></div>
+      <div class="panel tape-panel"><h3>TIME &amp; SALES</h3><div id="tape"></div></div>
+    </div>
+
+    <div class="col">
+      <div class="panel heat-panel">
+        <h3>LIQUIDITY HEATMAP
+          <span class="legend">
+            <span><i style="background:var(--series-1)"></i>bid depth</span>
+            <span><i style="background:var(--series-2)"></i>ask depth</span>
+            <span><i class="ln" style="background:var(--text-primary)"></i>mid</span>
+            <span><i class="dash" style="border-color:var(--series-3)"></i>fair value (hidden from MM)</span>
+            <span><i class="ln" style="background:var(--series-4)"></i>our quotes</span>
+            <span>● trades (size ∝ qty)</span>
+          </span>
+        </h3>
+        <canvas id="heat"></canvas>
+      </div>
+      <div class="row2">
+        <div class="panel"><h3>P&amp;L DECOMPOSITION ($)
+          <span class="legend">
+            <span><i style="background:var(--series-1)"></i>total</span>
+            <span><i style="background:var(--series-2)"></i>spread capture</span>
+            <span><i style="background:var(--series-3)"></i>rebates</span>
+            <span><i style="background:var(--series-4)"></i>inventory</span>
+          </span></h3><canvas id="pnlChart"></canvas></div>
+        <div class="panel"><h3>INVENTORY (LOTS)</h3><canvas id="invChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="col right">
+      <div class="panel">
+        <h3>CONTROL DECK</h3>
+        <div class="ctl-row">
+          <button class="btn" id="btnPlay">❚❚ PAUSE</button>
+          <button class="btn" id="btnReset">↻ NEW SEED</button>
+          <button class="btn on" id="btnMM">◆ MM ON</button>
+        </div>
+        <div class="ctl-row"><div class="seg" id="speedSeg"></div></div>
+        <div class="ctl-row">
+          <button class="btn warn" data-shock="2">▲ NEWS +2 ticks</button>
+          <button class="btn warn" data-shock="-2">▼ NEWS −2 ticks</button>
+        </div>
+        <div id="sliders"></div>
+      </div>
+
+      <div class="panel">
+        <h3>GLFT ENGINE · LIVE CALIBRATION</h3>
+        <canvas id="geoChart" class="mini-s" aria-label="quote geometry"></canvas>
+        <div class="legend" style="margin:6px 0 8px">
+          <span><i style="background:var(--series-1)"></i>best bid</span><span><i style="background:var(--series-2)"></i>best ask</span>
+          <span><i style="background:var(--series-4)"></i>our quotes / reservation</span><span><i style="background:var(--series-3)"></i>fair value</span>
+        </div>
+        <div class="brain-grid" id="brain"></div>
+        <div class="group-title">ONLINE ALPHA · RLS WEIGHTS → E[Δmid 1s]</div>
+        <div class="wbars" id="wbars"></div>
+        <div class="group-title">FILL INTENSITY λ(δ) = A·e^(−κδ) · log scale</div>
+        <canvas id="calChart" class="mini"></canvas>
+      </div>
+
+      <div class="panel"><h3>MARKOUT CURVE <span class="hint">ticks / share vs horizon</span></h3><canvas id="mkChart" class="mini"></canvas></div>
+      <div class="panel"><h3>ENGINE LATENCY <span class="hint">per event, ns, log bins</span></h3><canvas id="latChart" class="mini"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== REPORTS -->
+<section id="tab-research" class="tab"><div class="scroll" id="research"></div></section>
+<section id="tab-latency" class="tab"><div class="scroll" id="latency"></div></section>
+<section id="tab-backtest" class="tab"><div class="scroll" id="backtest"></div></section>
+</main>
+
+<div id="tooltip" class="tooltip"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

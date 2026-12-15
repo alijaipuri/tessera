@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera</title>
+<link rel="manifest" href="/static/term/manifest.json">
+<meta name="theme-color" content="#090d15">
+<link rel="icon" href="/static/term/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/term/term.css">
+</head>
+<body>
+<header class="hdr">
+  <a class="brand" href="/" aria-label="Tessera">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="6" y="6" width="9" height="9" fill="#b8975e"/><rect x="17.5" y="6.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="6.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="17.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/></g></svg>
+    <span class="wm">TESSERA</span>
+  </a>
+  <nav class="nav">
+    <button data-scr="markets" class="on" title="F1">Markets</button>
+    <button data-scr="eval" title="F2">Evaluation</button>
+    <button data-scr="valid" title="F3">Validation</button>
+    <button data-scr="trades" title="F4">Trades</button>
+    <button data-scr="models" title="F5">Models</button>
+    <button data-scr="news" title="F6">News</button>
+    <span class="nsep"></span>
+    <button data-scr="micro" title="F7">Micro</button>
+    <button data-scr="alpha" title="F8">Alpha</button>
+    <button data-scr="exec" title="F9">Execution</button>
+    <button data-scr="lab" title="F10">Lab</button>
+    <button data-scr="arena" title="F11">Arena</button>
+    <span class="nsep"></span>
+    <button data-scr="learn">Academy</button>
+    <button data-scr="log">Log</button>
+    <a href="/hft" title="Agent-based exchange simulator">Simulator</a>
+  </nav>
+  <div class="hdr-r">
+    <button class="bell" id="bell" title="Alerts"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c-2.3 0-4 1.8-4 4.1v2.6L2.6 11h10.8L12 8.5V5.9c0-2.3-1.7-4.1-4-4.1Z M6.3 12.6a1.8 1.8 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="bellN" hidden>0</b></button>
+    <button class="kill" id="killBtn" title="Kill switch: block all new trades">KILL</button>
+  </div>
+</header>
+<div class="sub">
+  <span class="pill" id="venue"><span class="dot"></span><span id="venueTxt">Connecting…</span></span>
+  <div class="tape"><div class="track" id="tape"></div></div>
+  <span class="lbl">Model</span>
+  <div class="seg" id="primarySeg" title="Primary model (drives decisions)">
+    <button data-m="logit">LOGIT</button><button data-m="gbm">GBM</button><button data-m="ens">ENS</button><button data-m="evo" title="Self-improving champion">EVO</button>
+  </div>
+  <span class="switch" id="modeSw" title="Explore mode trades the preferred side at reduced risk when strict gates block it (data collection, not edge)"><i></i><span>Explore</span></span>
+  <button class="tbtn" id="cmdBtn" title="Command line: press /">Command <span class="dim mono">/</span></button>
+  <span class="clock" id="clock">--:--:-- UTC</span>
+</div>
+
+
+<!-- ====================================================== MARKETS -->
+<section class="screen on" id="scr-markets">
+  <div class="left">
+    <div class="pane" style="flex: 1.25">
+      <div class="ph"><h4>Watchlist</h4><span class="r dim" id="wlCount"></span></div>
+      <div class="pb"><table class="wl"><thead><tr><th>Symbol</th><th>Last</th><th>24h</th></tr></thead><tbody id="wl"></tbody></table></div>
+    </div>
+    <div class="pane" style="flex: 1">
+      <div class="ph"><h4>Market map</h4><span class="r dim">top perps · size = 24h turnover</span></div>
+      <div class="pb" style="overflow:hidden"><canvas id="map" style="width:100%;height:100%;display:block"></canvas></div>
+    </div>
+  </div>
+
+  <div class="pane">
+    <div class="inst">
+      <div class="title"><span class="logo" id="iLogo"></span><div><h2 id="iSym">—</h2><div class="sub" id="iSub">perpetual · USDT</div></div></div>
+      <div><div class="big" id="iLast">—</div><div class="chg" id="iChg">—</div></div>
+      <div class="stats">
+        <div class="stat"><div class="k">24h high</div><div class="v" id="sH">—</div></div>
+        <div class="stat"><div class="k">24h low</div><div class="v" id="sL">—</div></div>
+        <div class="stat"><div class="k">24h turnover</div><div class="v" id="sT">—</div></div>
+        <div class="stat"><div class="k">Open interest</div><div class="v" id="sO">—</div></div>
+        <div class="stat"><div class="k">Funding</div><div class="v" id="sF">—</div></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div id="tfs"></div>
+      <span class="sep"></span>
+      <div class="menu" id="indMenu"><button class="tbtn" id="indBtn">Indicators</button><div class="dd" id="indDd"></div></div>
+      <button class="tbtn on" id="lvlBtn" title="Show the bracket the model is pricing (stop / target)">Brackets</button>
+      <button class="tbtn on" id="mkBtn" title="Model decisions and trades on the chart">Decisions</button>
+      <span class="sep"></span>
+      <div class="seg" id="subSeg"><button data-sub="rsi" class="on">RSI</button><button data-sub="macd">MACD</button><button data-sub="none">Off</button></div>
+      <span class="r dim" style="margin-left:auto" id="barInfo"></span>
+    </div>
+    <div class="chartwrap">
+      <div class="legend-ov" id="ohlc"></div>
+      <div id="chart"></div>
+      <div id="subchart"></div>
+      <div class="attrib">Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="pane" style="flex: 1.5">
+      <div class="ph"><h4>Model signal</h4><span class="r" id="sigBadge"></span></div>
+      <div class="pb" id="signal"><div class="loading">Loading…</div></div>
+    </div>
+    <div class="pane" style="flex: none">
+      <div class="ph"><h4>Paper account</h4><span class="r dim">Bybit demo-style · no real orders</span></div>
+      <div class="acct" id="acct"></div>
+    </div>
+    <div class="pane" style="flex: 1.2">
+      <div class="ph"><h4>Order book</h4><span class="r dim" id="obSpread"></span></div>
+      <div class="pb ob" id="ob" style="overflow:hidden"></div>
+      <canvas id="depth"></canvas>
+    </div>
+  </div>
+
+  <div class="pane center-bottom">
+    <div class="ph">
+      <div class="seg" id="blSeg"><button data-bl="dec" class="on">Decisions</button><button data-bl="pos">Positions</button><button data-bl="trd">Trades</button><button data-bl="tape">Time &amp; sales</button></div>
+      <span class="r dim" id="blInfo"></span>
+    </div>
+    <div class="pb" id="blotter"></div>
+  </div>
+</section>
+
+<!-- ====================================================== REPORTS -->
+<section class="screen rep" id="scr-eval"></section>
+<section class="screen rep" id="scr-valid"></section>
+<section class="screen rep" id="scr-trades"></section>
+<section class="screen rep" id="scr-log"></section>
+<section class="screen rep" id="scr-models"></section>
+<section class="screen rep" id="scr-news"></section>
+<section class="screen rep" id="scr-micro"></section>
+<section class="screen rep" id="scr-alpha"></section>
+<section class="screen rep" id="scr-exec"></section>
+<section class="screen rep" id="scr-lab"></section>
+<section class="screen rep" id="scr-arena"></section>
+<section class="screen rep" id="scr-learn"></section>
+<div class="modal" id="modal"><div class="dlg" id="dlg"></div></div>
+<div class="cmd" id="cmd"><input id="cmdIn" placeholder="Type a command: ask SOL, lab momentum ETH, alerts, ledger, risk, config, keys…" autocomplete="off" spellcheck="false"><div id="cmdOut"></div></div>
+
+<aside class="drawer" id="drawer" aria-label="Alerts">
+  <div class="dh"><h3>Alerts</h3><span class="dim" id="drawerPush" style="font-size:11px"></span><button class="xbtn" id="drawerClose" style="margin-left:auto" title="Close">Close</button></div>
+  <div class="pb" id="drawerBody"></div>
+  <div style="padding:12px 16px;border-top:1px solid var(--line-2)"><button class="btn ghost" id="drawerCfg" style="width:100%">Push notifications…</button></div>
+</aside>
+<div class="tip" id="tip"></div>
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/term/charts.js"></script>
+<script src="/static/term/term.js"></script>
+<script src="/static/term/pro.js"></script>
+<script src="/static/term/desk.js"></script>
+</body>
+</html>

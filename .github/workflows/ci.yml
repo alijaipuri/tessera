@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt numba
+      - name: Compile check
+        run: python -m compileall -q tessera
+      - name: Tests (offline; the C++ book is built with g++)
+        run: pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t tessera:ci .
+      - name: Smoke test (offline mode)
+        run: |
+          docker run -d --name t -p 8000:8000 -e TESSERA_LIVE=0 -e TESSERA_MICRO=0 tessera:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/t/state && break; sleep 1; done
+          curl -sf localhost:8000/ > /dev/null
+          docker logs t

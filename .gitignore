@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+# Runtime data: price caches, harness state, ledger, venue keys (data/.env) — never commit
+data/
+reports/
+.env
+*.env
+# Native build output (rebuilt on demand)
+*.dylib
+*.so
+# OS
+.DS_Store

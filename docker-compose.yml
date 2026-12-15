@@ -1,0 +1,11 @@
+services:
+  tessera:
+    build: .
+    image: tessera:latest
+    ports:
+      - "127.0.0.1:8000:8000"     # bound to localhost: the terminal has no login yet
+    volumes:
+      - tessera-data:/app/data
+    restart: unless-stopped
+volumes:
+  tessera-data:

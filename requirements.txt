@@ -1,0 +1,10 @@
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+scipy>=1.10
+# optional: numba (≈100× faster GARCH/EMA filters)
+matplotlib>=3.7
+fastapi>=0.100
+uvicorn>=0.23
+websockets>=11
+pytest>=7

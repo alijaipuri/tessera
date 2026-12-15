@@ -1,0 +1,12 @@
+data/
+reports/
+docs/
+.git/
+.github/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+**/*.dylib
+**/*.so
+**/.DS_Store
+.env
