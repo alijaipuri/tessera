@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera · forecasts you can audit</title>
+<meta name="description" content="Open-source research trading terminal: four models answer six questions about every market every five minutes, every answer is scored against what happened, and only what survives is traded. Live demo in your browser.">
+<meta property="og:title" content="Tessera · forecasts you can audit">
+<meta property="og:description" content="Calibrated market forecasts, scored in public, on live data. Open source.">
+<meta property="og:image" content="https://alijaipuri.github.io/tessera/img/terminal.png">
+<meta name="theme-color" content="#090d15">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Tessera">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="6" y="6" width="9" height="9" fill="#b8975e"/><rect x="17.5" y="6.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="6.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="17.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/></g></svg>
+    <span>TESSERA</span>
+  </a>
+  <nav>
+    <a href="#demo">Live demo</a><a href="#record">Track record</a><a href="#tour">Tour</a><a href="#how">How it works</a><a href="#safety">Safety</a>
+  </nav>
+  <div class="nav-r">
+    <a class="ghost" href="https://github.com/alijaipuri/tessera" rel="noopener">GitHub</a>
+    <a class="cta" href="#start">Get started</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================================================================ hero -->
+  <section class="hero">
+    <div class="hero-l">
+      <p class="eyebrow">Open-source research terminal · live market data</p>
+      <h1>Forecasts you can audit.</h1>
+      <p class="lede">Every five minutes, Tessera asks four models six questions about every market it watches. An hour later the market answers, and every forecast is scored against a simple baseline, in public. It trades only what holds up, and it tells you when nothing does.</p>
+      <div class="ctas">
+        <a class="cta big" href="#demo">Open the live demo</a>
+        <a class="ghost big" href="#start">Run the full terminal</a>
+      </div>
+      <p class="fine">Free and open source (MIT) · runs in your browser or on your computer · paper trading by default</p>
+    </div>
+    <aside class="hero-r" aria-label="Published track record">
+      <div class="hcard">
+        <div class="hk">Published track record</div>
+        <div class="hrow"><span id="hWin">—</span><small>independent forecast windows scored</small></div>
+        <div class="hrow"><span id="hSkill">—</span><small>skill over base rates, bracket question, 90% CI <b id="hCi"></b></small></div>
+        <div class="hrow"><span id="hEvo">—</span><small>model variants tested by the self-improvement loop, <b id="hProm"></b> promoted</small></div>
+        <div class="hrow"><span id="hDir">0</span><small>skill at calling direction. It says so.</small></div>
+        <div class="hfoot" id="hAsOf">loading snapshot…</div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ================================================================ live demo -->
+  <section id="demo" class="band">
+    <div class="sec-h">
+      <h2>The live demo</h2>
+      <p>Real prices, streaming into your browser now. Pick a market to see its chart and what the models have earned on it.</p>
+    </div>
+    <div class="demo">
+      <div class="d-watch">
+        <div class="d-h"><span>Market</span><span>Last</span><span>24h</span></div>
+        <div id="dWatch"><div class="muted pad">Connecting to the exchange…</div></div>
+        <div class="d-src" id="dSrc"></div>
+      </div>
+      <div class="d-main">
+        <div class="d-inst">
+          <div><h3 id="dSym">—</h3><div class="muted" id="dSub"></div></div>
+          <div class="d-px"><div id="dLast">—</div><div id="dChg" class="muted"></div></div>
+          <div class="seg" id="dTf"><button data-tf="5" class="on">5m</button><button data-tf="60">1h</button><button data-tf="240">4h</button></div>
+        </div>
+        <div id="dChart"></div>
+        <div class="attrib">Charts by <a href="https://www.tradingview.com/lightweight-charts/" rel="noopener">TradingView Lightweight Charts™</a></div>
+      </div>
+      <div class="d-side">
+        <h4>What the models have earned here</h4>
+        <div id="dRec" class="muted">—</div>
+        <h4 style="margin-top:22px">Paper trades on this market</h4>
+        <div id="dTr" class="muted">—</div>
+      </div>
+    </div>
+    <p class="note">Prices are live from Bybit's public API (Coinbase when Bybit isn't available in your country). Model statistics come from the published snapshot of <span class="asof"></span>; the full terminal computes them live. Nothing here is investment advice.</p>
+  </section>
+
+  <!-- ================================================================ track record -->
+  <section id="record">
+    <div class="sec-h">
+      <h2>The track record</h2>
+      <p>Skill is the improvement over the base rates each model was shown, with a 90% bootstrap interval, measured only on windows the model had never seen. Positive and clear of zero means the forecast earned its keep.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Skill by model and question</h3>
+        <div style="overflow:auto"><table class="tbl" id="rTbl"></table></div>
+        <p class="note">Direction isn't forecastable at one hour with these features, and every model says so. The skill lives in the volatility-shaped questions.</p>
+      </div>
+      <div class="card">
+        <h3>Calibration · <span id="rQlab">long bracket</span> <span class="legend"><i class="ln" style="background:var(--blue)"></i>EVO forecasts <i class="dash"></i>perfect calibration</span></h3>
+        <div class="seg small" id="rQ"></div>
+        <canvas id="rRel" height="300"></canvas>
+        <p class="note">When the model says 30%, it should happen about 30% of the time. Dot size is the number of forecasts.</p>
+      </div>
+      <div class="card">
+        <h3>Paper trading, strict mode</h3>
+        <div class="kpis" id="rKpi"></div>
+        <canvas id="rEq" height="220"></canvas>
+        <p class="note" id="rTrNote"></p>
+      </div>
+      <div class="card">
+        <h3>Self-improvement</h3>
+        <p class="note" style="margin-top:0">Each day the current best model is mutated into challengers that run in shadow on the same live bars. A challenger is promoted only if it wins a paired bootstrap test corrected for every idea ever tried, so the more it experiments, the stronger the proof it needs.</p>
+        <div class="lineage" id="rEvo"></div>
+      </div>
+    </div>
+    <div class="card verify">
+      <div>
+        <h3>A record that can't be quietly edited</h3>
+        <p class="note">Every forecast issued live is written to a SHA-256 hash chain at the moment it's made, an hour before its outcome. Changing any past forecast breaks every hash after it. The terminal can re-verify the whole chain in one click.</p>
+      </div>
+      <div class="chain"><div class="muted">Latest published head</div><code id="rHead">—</code><div class="muted" id="rHeadN"></div></div>
+    </div>
+  </section>
+
+  <!-- ================================================================ tour -->
+  <section id="tour" class="band">
+    <div class="sec-h"><h2>A walk through the terminal</h2><p>Thirteen screens: markets, forecasting, validation, microstructure, execution research and a strategy lab.</p></div>
+    <div class="tour">
+      <div class="chapters" id="tCh"></div>
+      <figure><img id="tImg" src="img/terminal.png" alt="Tessera terminal" loading="lazy"><figcaption id="tCap"></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ================================================================ how -->
+  <section id="how">
+    <div class="sec-h"><h2>A loop that runs on every closed bar</h2></div>
+    <ol class="steps">
+      <li><b>Ask</b><span>Four models (logistic, gradient boosting, an ensemble and a self-evolving champion) answer six questions for every market: direction, two stop-and-target brackets, a big move, mean reversion and the shape of the return.</span></li>
+      <li><b>Score</b><span>An hour later the market answers. Each forecast is scored with proper scoring rules against the base rate it was shown, only on independent windows, with bootstrap confidence intervals.</span></li>
+      <li><b>Prove</b><span>A market is traded only once its skill interval sits clear of zero, and only while a drift detector says the edge is still there. Costs, funding and slippage are charged in full.</span></li>
+      <li><b>Act</b><span>Validated edges are traded on paper, or on Bybit's demo and testnet accounts. Everything is logged, audited and hash-chained.</span></li>
+    </ol>
+    <div class="desks">
+      <div><b>Microstructure</b><span>Five exchanges streamed live: who moves first, order-flow imbalance, queue model, Kyle's λ, VPIN, Hawkes.</span></div>
+      <div><b>Execution</b><span>Smart order routing across live order books and Almgren–Chriss schedules calibrated to them.</span></div>
+      <div><b>Strategy lab</b><span>Backtests with the statistics that catch overfitting: deflated Sharpe, PBO, walk-forward, capacity.</span></div>
+      <div><b>Forecast arena</b><span>The same scoring applied to weather services and prediction-market crowds.</span></div>
+      <div><b>Native core</b><span>A C++ order book, benchmarked at about 42 ns per operation against the Python version.</span></div>
+      <div><b>Exchange simulator</b><span>An agent-based market with an ITCH 5.0 feed and a GLFT market maker to experiment with.</span></div>
+    </div>
+  </section>
+
+  <!-- ================================================================ safety -->
+  <section id="safety" class="band">
+    <div class="sec-h"><h2>Built to learn, not to risk your savings</h2></div>
+    <div class="cards3">
+      <div class="card"><h3>Paper first</h3><p>Tessera starts by watching and paper trading. Automatic trading is off until you switch it on, and a kill switch closes everything.</p></div>
+      <div class="card"><h3>Demo and testnet only</h3><p>Orders can only go to Bybit's demo-funds and testnet servers. The code refuses every other address, so it can't touch a real-money account.</p></div>
+      <div class="card"><h3>Your keys stay with you</h3><p>API keys are stored on your own machine with owner-only permissions and never sent to the browser. Accounts, roles and an audit log come built in.</p></div>
+    </div>
+  </section>
+
+  <!-- ================================================================ start -->
+  <section id="start">
+    <div class="sec-h"><h2>Run the full terminal</h2><p>The demo above is a window into it. The terminal itself runs the models live, so it needs a computer to run on: yours, or one GitHub lends you.</p></div>
+    <div class="cards3 start">
+      <div class="card">
+        <div class="tag">Easiest · nothing to install</div>
+        <h3>In your browser</h3>
+        <p>GitHub Codespaces builds Tessera in a cloud machine, trains the models on recent data (about 5 minutes) and opens the terminal in a new tab. Free with a GitHub account, within GitHub's monthly allowance.</p>
+        <a class="cta" href="https://codespaces.new/alijaipuri/tessera?quickstart=1" rel="noopener">Open in Codespaces</a>
+      </div>
+      <div class="card">
+        <div class="tag">On your computer</div>
+        <h3>With Python</h3>
+<pre><code>git clone https://github.com/alijaipuri/tessera
+cd tessera
+pip install -r requirements.txt
+python -m tessera harness backfill --days 21
+python -m tessera serve</code></pre>
+        <p>Then open <code>http://localhost:8000</code>.</p>
+      </div>
+      <div class="card">
+        <div class="tag">On a server</div>
+        <h3>With Docker</h3>
+<pre><code>docker compose up -d --build
+docker compose run --rm tessera \
+  python -m tessera harness backfill --days 21
+docker compose run --rm tessera \
+  python -m tessera user add you --role admin</code></pre>
+        <p>Sign-in, roles and invite codes are built in. Put HTTPS in front before sharing it.</p>
+      </div>
+    </div>
+    <p class="note center">Live data comes from public exchange APIs, some of which aren't available in every country (Bybit isn't available in the US, for example).</p>
+  </section>
+</main>
+
+<footer>
+  <div class="brand"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="6" y="6" width="9" height="9" fill="#b8975e"/><rect x="17.5" y="6.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="6.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/><rect x="17.5" y="17.5" width="8" height="8" fill="none" stroke="#b8975e"/></g></svg><span>TESSERA</span></div>
+  <p>Open-source research software. Paper, demo and testnet trading only. Nothing here is financial advice.</p>
+  <p><a href="https://github.com/alijaipuri/tessera">GitHub</a> · <a href="https://github.com/alijaipuri/tessera/blob/main/LICENSE">MIT licence</a> · forecast-harness discipline inspired by <a href="https://github.com/zadescoxp/calibrain-harness">Calibrain Harness</a></p>
+</footer>
+
+<div class="tip" id="tip"></div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

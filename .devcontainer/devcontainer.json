@@ -1,0 +1,18 @@
+{
+  "name": "Tessera",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "containerEnv": {
+    "TESSERA_AUTH": "off"
+  },
+  "postCreateCommand": "pip install --user -r requirements.txt numba && python -m tessera harness backfill --days 14 --symbols BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,LINKUSDT",
+  "postAttachCommand": "python -m tessera serve --host 0.0.0.0 --port 8000",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Tessera terminal", "onAutoForward": "openBrowser", "visibility": "private" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

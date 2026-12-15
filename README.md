@@ -1,8 +1,31 @@
-<p align="center"><img src="tessera/server/static/term/icon.svg" width="88" alt="Tessera"></p>
+<p align="center"><img src="docs/icon.svg" width="88" alt="Tessera"></p>
 
-# Tessera
+<h1 align="center">Tessera</h1>
 
-**A research-grade trading terminal on live market data.** It forecasts, validates, executes and self-improves, and shows every number it relies on.
+<p align="center"><b>Forecasts you can audit.</b> An open-source research trading terminal on live market data.<br>
+It forecasts, validates, executes and self-improves, and shows every number it relies on.</p>
+
+<p align="center">
+  <a href="https://alijaipuri.github.io/tessera/"><b>Website &amp; live demo</b></a> ·
+  <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
+  <a href="#quickstart">Run it locally</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/alijaipuri/tessera/actions/workflows/ci.yml"><img src="https://github.com/alijaipuri/tessera/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-b8975e" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-4f8be0" alt="Python 3.11 | 3.12">
+</p>
+
+## Use it
+
+| | How | What you get |
+|---|---|---|
+| **1. Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
+| **2. Full terminal in your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 14 days (a few minutes) and opens the terminal. Free within GitHub's monthly Codespaces allowance. |
+| **3. On your computer** | [Quickstart](#quickstart) below, or Docker | Everything, including accounts for sharing it with others. |
+
+> Live market data comes from public exchange APIs. Bybit isn't available in some countries (including the US); there the website's demo falls back to Coinbase prices, and the terminal needs a network where Bybit is reachable.
 
 > *Tessera* (Latin): one small tile of a mosaic. Tessera assembles one picture from many small, verifiable pieces:
 > five venues, six questions, four models, and a hash-chained record of every forecast it has made.
@@ -310,6 +333,7 @@ python -m tessera bench data/session.itch            # latency lab
 python -m tessera research data/session.itch         # alpha research
 python -m tessera backtest --suite                   # latency & toxicity sweeps
 
+python -m tessera site                                # refresh the website's snapshot (docs/data/snapshot.json)
 python -m pytest -q                                   # 38 tests
 ```
 

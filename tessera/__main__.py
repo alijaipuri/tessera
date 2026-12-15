@@ -205,6 +205,13 @@ def cmd_user(a):
         sys.exit(str(e))
 
 
+def cmd_site(a):
+    from .site import export
+    snap = export(a.out)
+    print(f"wrote {a.out}: {len(snap['symbols'])} symbols, {snap['trades']['stats']['trades']} trades, "
+          f"ledger {snap['ledger']['blocks']} blocks ({os.path.getsize(a.out) / 1024:.0f} KB)")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="tessera", description="Tessera: research trading terminal and exchange simulator")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -267,6 +274,10 @@ def main(argv=None):
     us.add_argument("--role", default="member", choices=["admin", "member"])
     us.add_argument("--days", type=int, default=7, help="invite validity")
     us.set_defaults(fn=cmd_user)
+
+    st = sub.add_parser("site", help="export the public research snapshot for the website (docs/data/)")
+    st.add_argument("--out", default="docs/data/snapshot.json")
+    st.set_defaults(fn=cmd_site)
 
     d = sub.add_parser("demo", help="run the whole pipeline end to end")
     d.add_argument("--seconds", type=float, default=1800)
