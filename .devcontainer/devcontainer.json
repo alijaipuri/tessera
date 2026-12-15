@@ -5,7 +5,7 @@
   "containerEnv": {
     "TESSERA_AUTH": "off"
   },
-  "postCreateCommand": "pip install --user -r requirements.txt numba && python -m tessera harness backfill --days 14 --symbols BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,LINKUSDT",
+  "postCreateCommand": "pip install --user -r requirements.txt numba && python -m tessera harness backfill --days 21 --symbols BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,LINKUSDT",
   "postAttachCommand": "python -m tessera serve --host 0.0.0.0 --port 8000",
   "forwardPorts": [8000],
   "portsAttributes": {

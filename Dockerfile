@@ -17,7 +17,7 @@ RUN mkdir -p /app/data && chown tessera:tessera /app/data
 USER tessera
 VOLUME ["/app/data"]
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD curl -sf http://localhost:8000/api/t/state > /dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD curl -sf http://localhost:8000/api/auth/me > /dev/null || exit 1
 
 # Build the harness once:  docker run --rm -v tessera-data:/app/data tessera python -m tessera harness backfill --days 35
 CMD ["python", "-m", "tessera", "serve", "--host", "0.0.0.0", "--port", "8000"]

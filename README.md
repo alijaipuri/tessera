@@ -22,7 +22,7 @@ It forecasts, validates, executes and self-improves, and shows every number it r
 | | How | What you get |
 |---|---|---|
 | **1. Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
-| **2. Full terminal in your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 14 days (a few minutes) and opens the terminal. Free within GitHub's monthly Codespaces allowance. |
+| **2. Full terminal in your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 21 days of six markets (about 5 minutes) and opens the terminal. Markets start out unvalidated, so it watches until a model earns the right to trade. Free within GitHub's monthly Codespaces allowance. |
 | **3. On your computer** | [Quickstart](#quickstart) below, or Docker | Everything, including accounts for sharing it with others. |
 
 > Live market data comes from public exchange APIs. Bybit isn't available in some countries (including the US); there the website's demo falls back to Coinbase prices, and the terminal needs a network where Bybit is reachable.
