@@ -5,8 +5,8 @@ __pycache__/
 *.egg-info/
 .venv/
 # Runtime data: price caches, harness state, ledger, venue keys (data/.env) — never commit
-data/
-reports/
+/data/
+/reports/
 .env
 *.env
 # Native build output (rebuilt on demand)
