@@ -62,7 +62,8 @@ async function pollQuotes() {
 }
 function renderWatch() {
   const val = Object.fromEntries((SNAP?.validation || []).map((v) => [v.symbol, v.validated]));
-  $("dWatch").innerHTML = Object.entries(S.quotes).map(([s, q]) => `<div class="wrow ${s === S.sym ? "on" : ""}" data-s="${s}"><b>${short(s)}${val[s] ? '<i title="validated: skill CI above zero"></i>' : ""}</b>
+  const order = SNAP ? SNAP.symbols : Object.keys(CB);
+  $("dWatch").innerHTML = order.filter((s) => S.quotes[s]).map((s) => [s, S.quotes[s]]).map(([s, q]) => `<div class="wrow ${s === S.sym ? "on" : ""}" data-s="${s}"><b>${short(s)}${val[s] ? '<i title="validated: skill CI above zero"></i>' : ""}</b>
     <span>${fmtPx(q.last)}</span><span class="${q.chg >= 0 ? "up" : "down"}">${q.chg >= 0 ? "▲" : "▼"}${Math.abs(q.chg * 100).toFixed(2)}%</span></div>`).join("");
   $("dWatch").querySelectorAll(".wrow").forEach((r) => (r.onclick = () => select(r.dataset.s)));
   $("dSrc").textContent = `Live · ${S.src.name} · ◆ validated by the model`;
