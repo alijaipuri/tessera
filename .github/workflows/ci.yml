@@ -21,7 +21,7 @@ jobs:
       - name: Compile check
         run: python -m compileall -q tessera
       - name: Tests (offline; the C++ book is built with g++)
-        run: pytest -q
+        run: python -m pytest -q
   docker:
     runs-on: ubuntu-latest
     steps:
@@ -31,6 +31,9 @@ jobs:
       - name: Smoke test (offline mode)
         run: |
           docker run -d --name t -p 8000:8000 -e TESSERA_LIVE=0 -e TESSERA_MICRO=0 tessera:ci
-          for i in $(seq 1 30); do curl -sf localhost:8000/api/t/state && break; sleep 1; done
+          for i in $(seq 1 40); do curl -sf localhost:8000/api/auth/me > /dev/null && break; sleep 1; done
+          curl -sf localhost:8000/api/auth/me
           curl -sf localhost:8000/ > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/t/state)" = 401   # sign-in enforced
+          docker exec -e TESSERA_PASSWORD=ci-password-123 t python -m tessera user add ci --role admin
           docker logs t

@@ -13,8 +13,8 @@ COPY --chown=tessera:tessera tessera ./tessera
 COPY --chown=tessera:tessera pyproject.toml README.md ./
 RUN python -c "from tessera.native import build; build()" || echo "native core will build on first use"
 
+RUN mkdir -p /app/data && chown tessera:tessera /app/data
 USER tessera
-RUN mkdir -p /app/data
 VOLUME ["/app/data"]
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD curl -sf http://localhost:8000/api/t/state > /dev/null || exit 1

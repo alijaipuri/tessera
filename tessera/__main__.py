@@ -173,8 +173,40 @@ def cmd_demo(a):
     print(_c("\nall done → python -m tessera serve", "1;36"))
 
 
+def cmd_user(a):
+    """Manage accounts from the server's shell (works before anyone can sign in)."""
+    import getpass
+
+    from . import auth as A
+    if a.action == "list":
+        for u in A.list_users():
+            print(f"{u['id']:>3}  {u['username']:<20} {u['role']:<7} {'disabled' if u['disabled'] else 'active'}")
+        return
+    if a.action == "invite":
+        print(A.create_invite(None, a.role, a.days))
+        print(f"(one sign-up as {a.role}, valid {a.days} days; shown once)")
+        return
+    if not a.name:
+        sys.exit("usage: python -m tessera user add|passwd <name>")
+    pw = os.environ.get("TESSERA_PASSWORD") or getpass.getpass(f"password for {a.name}: ")
+    if not os.environ.get("TESSERA_PASSWORD") and getpass.getpass("again: ") != pw:
+        sys.exit("passwords differ")
+    try:
+        if a.action == "add":
+            uid = A.create_user(a.name, pw, a.role)
+            print(f"created {a.role} '{a.name}' (id {uid})")
+        else:
+            u = next((x for x in A.list_users() if x["username"].lower() == a.name.lower()), None)
+            if u is None:
+                sys.exit("no such user")
+            A.set_password(u["id"], pw)
+            print("password changed; existing sessions signed out")
+    except ValueError as e:
+        sys.exit(str(e))
+
+
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="tessera", description="HFT lab: ITCH feed → L3 book → market making")
+    p = argparse.ArgumentParser(prog="tessera", description="Tessera: research trading terminal and exchange simulator")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     g = sub.add_parser("generate", help="simulate a session and record it as ITCH 5.0")
@@ -228,6 +260,13 @@ def main(argv=None):
     hz.add_argument("--symbols", default="", help="comma-separated Bybit USDT perps (default: saved universe)")
     hz.add_argument("--no-evolution", action="store_true", help="disable the champion/challenger loop")
     hz.set_defaults(fn=cmd_harness)
+
+    us = sub.add_parser("user", help="accounts: add, passwd, list, invite")
+    us.add_argument("action", choices=["add", "passwd", "list", "invite"])
+    us.add_argument("name", nargs="?")
+    us.add_argument("--role", default="member", choices=["admin", "member"])
+    us.add_argument("--days", type=int, default=7, help="invite validity")
+    us.set_defaults(fn=cmd_user)
 
     d = sub.add_parser("demo", help="run the whole pipeline end to end")
     d.add_argument("--seconds", type=float, default=1800)

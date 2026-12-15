@@ -11,7 +11,7 @@ import time
 from dataclasses import asdict
 
 import numpy as np
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from ..harness import data as D
@@ -450,9 +450,36 @@ def start_alerts() -> None:
 
 
 @router.get("/alerts")
-def alerts_get(since: int = 0):
+def alerts_get(request: Request, since: int = 0):
     from ..alerts import ALERTS
-    return ALERTS.report(since)
+    r = ALERTS.report(since)
+    u = request.scope.get("state", {}).get("user")
+    if not u or u.get("role") != "admin":            # delivery settings and push log are admin-only
+        r["config"], r["push_log"] = None, []
+    return r
+
+
+# ------------------------------------------------------------------ history + audit (database)
+@router.get("/history")
+def history(symbol: str | None = None, days: float | None = None, fmt: str = "json", limit: int = 5000):
+    from .. import db
+    t0 = int((time.time() - days * 86400) * 1000) if days else None
+    rows = db.query_trades(symbol, t0, None, max(1, min(50_000, limit)))
+    if fmt == "csv":
+        import csv
+        import io
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()) if rows else ["key"])
+        w.writeheader(); w.writerows(rows)
+        return PlainTextResponse(buf.getvalue(), media_type="text/csv",
+                                 headers={"Content-Disposition": "attachment; filename=tessera-trades.csv"})
+    return {"n": len(rows), "trades": rows}
+
+
+@router.get("/audit")
+def audit_log(limit: int = 200):
+    from .. import db
+    return {"rows": db.audit_rows(max(1, min(2000, limit)))}
 
 
 @router.post("/alerts/config")

@@ -1,6 +1,6 @@
 [project]
 name = "tessera"
-version = "0.4.0"
+version = "0.5.0"
 description = "Tessera: live multi-venue quant terminal: self-improving forecast harness, microstructure, execution research, strategy lab and HFT simulator"
 requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "fastapi", "uvicorn", "websockets"]
@@ -9,4 +9,5 @@ dependencies = ["numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "fasta
 tessera = "tessera.__main__:main"
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]

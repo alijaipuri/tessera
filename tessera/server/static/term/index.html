@@ -9,6 +9,7 @@
 <link rel="icon" href="/static/term/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/fonts/fonts.css">
 <link rel="stylesheet" href="/static/term/term.css">
+<script src="/static/term/auth.js"></script>
 </head>
 <body>
 <header class="hdr">
@@ -36,6 +37,7 @@
   </nav>
   <div class="hdr-r">
     <button class="bell" id="bell" title="Alerts"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c-2.3 0-4 1.8-4 4.1v2.6L2.6 11h10.8L12 8.5V5.9c0-2.3-1.7-4.1-4-4.1Z M6.3 12.6a1.8 1.8 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="bellN" hidden>0</b></button>
+    <div class="menu" id="userMenu"></div>
     <button class="kill" id="killBtn" title="Kill switch: block all new trades">KILL</button>
   </div>
 </header>

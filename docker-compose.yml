@@ -3,7 +3,11 @@ services:
     build: .
     image: tessera:latest
     ports:
-      - "127.0.0.1:8000:8000"     # bound to localhost: the terminal has no login yet
+      - "127.0.0.1:8000:8000"     # localhost only; put an HTTPS reverse proxy in front before exposing it
+    environment:
+      TESSERA_AUTH: "on"          # sign-in always required (create the first admin with `tessera user add`)
+      TESSERA_PUBLIC: "0"         # 1 = anonymous read-only demo
+      TESSERA_MAX_SIMS: "4"
     volumes:
       - tessera-data:/app/data
     restart: unless-stopped

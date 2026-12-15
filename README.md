@@ -128,6 +128,7 @@ implementation (no Calibrain code) that keeps that discipline and extends it in 
 | Track record | — | **hash-chained forecast ledger** with one-click verification |
 | Notifications | — | alert inbox + Telegram / Discord / Slack push |
 | Portfolio risk | caps | + correlation matrix, BTC beta, VaR (parametric + historical) |
+| Multi-user | — | accounts, roles, invite codes, audit log, read-only public mode |
 | Desktop | Electron app | installable web app (PWA manifest); no Electron bundle |
 
 ---
@@ -309,7 +310,7 @@ python -m tessera bench data/session.itch            # latency lab
 python -m tessera research data/session.itch         # alpha research
 python -m tessera backtest --suite                   # latency & toxicity sweeps
 
-pytest -q                                             # 31 tests
+python -m pytest -q                                   # 38 tests
 ```
 
 **Terminal keys:** `/` command line (`ask SOL`, `lab momentum ETH 60`, `primary evo`, `alerts`, `notify`, `ledger`, `risk`, `config`, `keys`, `universe`, `run <label>`, `report`, `kill`),
@@ -328,6 +329,37 @@ Things to try: set latency to 5 ms and toxicity to 3× and watch the 1 s markout
 `online` with latency at 10 µs.
 
 ---
+
+## Accounts, roles and hosting
+
+Tessera runs in **local mode** until the first account exists: only this computer can use it, with full control.
+Create an administrator and everyone (you included) signs in from then on:
+
+```bash
+python -m tessera user add alice --role admin       # or: Set up accounts… in the user menu (this machine only)
+python -m tessera user invite --role member          # one-time invite code for a beta user (also in Users & invites)
+python -m tessera user list
+```
+
+| Role | Can |
+|---|---|
+| **admin** | everything: trading controls, kill switch, venue keys, configuration, universe, alert delivery, users and invites, audit log |
+| **member** | every research screen, the strategy lab, ledger verification, trade history export |
+| **public viewer** | read-only terminal, if the server sets `TESSERA_PUBLIC=1` (for a public demo) |
+
+* Passwords are hashed with scrypt; sessions are random 256-bit tokens stored only as SHA-256, sent in an HttpOnly, SameSite=Strict cookie (Secure over HTTPS). Repeated failed sign-ins are throttled.
+* Every state-changing request needs the `X-Tessera` header, which cross-site pages cannot send, and is written to an **audit log** (who, from where, what, result). Secrets are never logged.
+* Requests that arrive through a reverse proxy are never treated as "local", so putting Tessera behind nginx or Caddy can't open local mode to the internet.
+* The application database (`data/tessera.db`, SQLite, owner-only) holds users, sessions, invites, the audit log, alerts and the trade history (`/api/x/history?fmt=csv`).
+* `TESSERA_MAX_SIMS` (default 4) caps concurrent simulator sessions, since each one uses a CPU core.
+
+**Docker:**
+```bash
+docker compose up -d --build
+docker compose run --rm tessera python -m tessera harness backfill --days 35
+docker compose run --rm tessera python -m tessera user add alice --role admin
+```
+Put HTTPS in front of it (Caddy or nginx) before exposing it beyond your machine; the compose file binds to localhost only.
 
 ## Honest limitations
 

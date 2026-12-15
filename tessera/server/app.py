@@ -26,6 +26,10 @@ LAT_BINS = np.logspace(2, 5, 31)  # 100 ns .. 100 µs
 
 from contextlib import asynccontextmanager
 
+import os
+
+from .api_auth import AccessControl
+from .api_auth import router as auth_router
 from .api_ext import router as ext_router
 from .api_ext import start_alerts, start_micro
 from .terminal import router as terminal_router
@@ -40,8 +44,10 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Tessera", lifespan=lifespan)
+app = FastAPI(title="Tessera", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(AccessControl)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(auth_router)
 app.include_router(terminal_router)
 app.include_router(ext_router)
 
@@ -216,9 +222,25 @@ class LiveSession:
         }
 
 
+MAX_SIMS = int(os.environ.get("TESSERA_MAX_SIMS", "4"))   # each simulator tab costs a CPU core
+_sims = {"n": 0}
+
+
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
     await ws.accept()
+    if _sims["n"] >= MAX_SIMS:
+        await ws.send_text(json.dumps({"type": "busy", "detail": f"simulator is at capacity ({MAX_SIMS} sessions); try again shortly"}))
+        await ws.close(code=4429)
+        return
+    _sims["n"] += 1
+    try:
+        await _run_sim(ws)
+    finally:
+        _sims["n"] -= 1
+
+
+async def _run_sim(ws: WebSocket):
     session = LiveSession()
     await ws.send_text(json.dumps({"type": "init", "config": session.config()}))
 

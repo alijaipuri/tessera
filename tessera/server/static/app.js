@@ -540,8 +540,15 @@ function connect() {
       if (qs.get("speed") && !connect.applied) { connect.applied = true; send({ cmd: "speed", value: +qs.get("speed") }); }
       for (const k in hist) hist[k] = []; heat.cols = []; heat.center = null; lastHistT = -1; tapeRows = [];
     } else if (m.type === "config") { cfg = m.config; syncButtons(); }
+    else if (m.type === "busy") { $("statusTxt").textContent = "AT CAPACITY"; }
   };
-  ws.onclose = () => { $("status").classList.remove("live"); $("statusTxt").textContent = "RECONNECTING"; setTimeout(connect, 1500); };
+  ws.onclose = (ev) => {
+    $("status").classList.remove("live");
+    if (ev.code === 4401) { $("statusTxt").textContent = "SIGN IN REQUIRED"; setTimeout(() => (location.href = "/"), 1200); return; }
+    if (ev.code === 4403) { $("statusTxt").textContent = "NOT ALLOWED"; return; }
+    $("statusTxt").textContent = ev.code === 4429 ? "AT CAPACITY · RETRYING" : "RECONNECTING";
+    setTimeout(connect, ev.code === 4429 ? 10000 : 1500);
+  };
 }
 connect();
 

@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 from collections import deque
 
+from . import db
 from .broker.bybit import load_env, save_env
 
 PUSH_HOSTS = {"api.telegram.org", "discord.com", "discordapp.com", "hooks.slack.com"}
@@ -70,6 +71,10 @@ class Alerts:
             self.seq += 1
             a = {"id": self.seq, "t": t or int(time.time() * 1000), "level": level, "text": text, "source": source}
             self.inbox.appendleft(a)
+        try:
+            db.save_alert(a)
+        except Exception:  # noqa: BLE001  the inbox still works without the database
+            pass
         if push:
             self._maybe_push(a)
         return a
@@ -155,6 +160,17 @@ class Alerts:
             return [{"ok": False, "why": "no destination configured"}]
         return self._send({"level": "info", "t": int(time.time() * 1000), "text": "Test alert: delivery is working."}, cfg)
 
+    def preload(self) -> None:
+        """Restore recent alerts from the database after a restart (not re-pushed)."""
+        try:
+            rows = db.recent_alerts(200)
+        except Exception:  # noqa: BLE001
+            return
+        with self.lock:
+            for r in reversed(rows):
+                self.seq += 1
+                self.inbox.appendleft({"id": self.seq, **r})
+
     def report(self, since: int = 0) -> dict:
         with self.lock:
             items = [a for a in self.inbox if a["id"] > since]
@@ -165,7 +181,10 @@ ALERTS = Alerts()
 
 
 def start(get_harness, get_engine, every: float = 3.0) -> None:
+    ALERTS.preload()
+
     def loop():
+        last_sync = 0.0
         while True:
             try:
                 h, eng = get_harness(), get_engine()
@@ -173,6 +192,15 @@ def start(get_harness, get_engine, every: float = 3.0) -> None:
                     ALERTS.ingest_harness(h)
                 if eng is not None:
                     ALERTS.watch_engine(eng)
+                if h is not None and time.time() - last_sync > 30:        # durable, queryable trade history
+                    lock = getattr(eng, "lock", None)
+                    if lock is not None:
+                        with lock:
+                            trades = list(h.trades)
+                    else:
+                        trades = list(h.trades)
+                    db.sync_trades(trades)
+                    last_sync = time.time()
             except Exception:  # noqa: BLE001
                 pass
             time.sleep(every)
