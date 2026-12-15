@@ -30,10 +30,10 @@ jobs:
         run: docker build -t tessera:ci .
       - name: Smoke test (offline mode)
         run: |
-          docker run -d --name t -p 8000:8000 -e TESSERA_LIVE=0 -e TESSERA_MICRO=0 tessera:ci
+          docker run -d --name tessera-ci -p 8000:8000 -e TESSERA_LIVE=0 -e TESSERA_MICRO=0 tessera:ci
           for i in $(seq 1 40); do curl -sf localhost:8000/api/auth/me > /dev/null && break; sleep 1; done
           curl -sf localhost:8000/api/auth/me
           curl -sf localhost:8000/ > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/t/state)" = 401   # sign-in enforced
-          docker exec -e TESSERA_PASSWORD=ci-password-123 t python -m tessera user add ci --role admin
-          docker logs t
+          docker exec -e TESSERA_PASSWORD=ci-password-123 tessera-ci python -m tessera user add ci --role admin
+          docker logs tessera-ci
