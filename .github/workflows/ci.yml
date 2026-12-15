@@ -11,8 +11,8 @@ jobs:
       matrix:
         python: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -25,7 +25,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build image
         run: docker build -t tessera:ci .
       - name: Smoke test (offline mode)
@@ -35,5 +35,5 @@ jobs:
           curl -sf localhost:8000/api/auth/me
           curl -sf localhost:8000/ > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/t/state)" = 401   # sign-in enforced
-          docker exec -e TESSERA_PASSWORD=ci-password-123 tessera-ci python -m tessera user add ci --role admin
+          docker exec -e TESSERA_PASSWORD=ci-password-123 tessera-ci python -m tessera user add ci-admin --role admin
           docker logs tessera-ci
