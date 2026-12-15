@@ -204,6 +204,19 @@ $("tCh").querySelectorAll("button").forEach((b) => (b.onclick = () => { const [k
   $("tImg").src = `img/${k}.png`; $("tImg").alt = `Tessera ${t} screen`; $("tCap").textContent = c; $("tCh").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); }));
 $("tCap").textContent = TOUR[0][2];
 
+// ================================================================ video chapters
+const CHAPTERS = [["Markets", 0.5], ["Ask any market", 24.7], ["Evaluation", 34.6], ["Validation", 50.8], ["Trades & risk", 61.7], ["Self-improvement", 72.0],
+  ["Microstructure", 82.4], ["Strategy lab", 94.6], ["Execution", 107.1], ["Forecast arena", 117.4], ["Exchange simulator", 127.1]];
+(function videoChapters() {
+  const v = $("vid"), ol = $("vCh"); if (!v) return;
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  ol.innerHTML = CHAPTERS.map(([n, t], i) => `<li data-i="${i}">${n}<span>${mmss(t)}</span></li>`).join("");
+  ol.querySelectorAll("li").forEach((li) => (li.onclick = () => { v.currentTime = CHAPTERS[+li.dataset.i][1]; v.play().catch(() => {}); }));
+  const mark = () => { let k = 0; CHAPTERS.forEach(([, t], i) => { if (v.currentTime + 0.05 >= t) k = i; });
+    ol.querySelectorAll("li").forEach((li, i) => li.classList.toggle("on", i === k)); };
+  v.addEventListener("timeupdate", mark); v.addEventListener("seeked", mark); mark();
+})();
+
 // ================================================================ boot
 (async function boot() {
   try { SNAP = await getJSON("data/snapshot.json"); renderSnapshot(); } catch (e) { $("hAsOf").textContent = "Snapshot unavailable."; }

@@ -7,6 +7,7 @@ It forecasts, validates, executes and self-improves, and shows every number it r
 
 <p align="center">
   <a href="https://alijaipuri.github.io/tessera/"><b>Website &amp; live demo</b></a> ·
+  <a href="https://alijaipuri.github.io/tessera/#watch">Watch it run (2½ min video)</a> ·
   <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
   <a href="#quickstart">Run it locally</a>
 </p>
@@ -21,6 +22,7 @@ It forecasts, validates, executes and self-improves, and shows every number it r
 
 | | How | What you get |
 |---|---|---|
+| **0. Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
 | **1. Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
 | **2. Full terminal in your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 21 days of six markets (about 5 minutes) and opens the terminal. Markets start out unvalidated, so it watches until a model earns the right to trade. Free within GitHub's monthly Codespaces allowance. |
 | **3. On your computer** | [Quickstart](#quickstart) below, or Docker | Everything, including accounts for sharing it with others. |
