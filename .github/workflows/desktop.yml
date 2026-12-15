@@ -16,9 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-14, name: mac-arm64 }
-          - { os: macos-15-intel, name: mac-x64 }
-          - { os: windows-latest, name: win-x64 }
+          - { os: macos-15, name: mac-arm64, extras: numba }
+          - { os: macos-15-intel, name: mac-x64, extras: "" }          # no Intel-mac wheels for llvmlite: numba is optional
+          - { os: windows-latest, name: win-x64, extras: numba }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -27,7 +27,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt numba pywebview pyinstaller
+          pip install -r requirements.txt pywebview pyinstaller ${{ matrix.extras }}
       - name: Native order book (macOS)
         if: runner.os == 'macOS'
         run: clang++ -O3 -std=c++17 -shared -fPIC -o tessera/native/libpbook.dylib tessera/native/book.cpp
