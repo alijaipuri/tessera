@@ -173,7 +173,8 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          target: default          # plain AOSP image: no Play Services process to run out of memory and take the app with it
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash mobile/tools/android-smoke.sh apk/Tessera-android.apk shots
