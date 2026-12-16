@@ -20,17 +20,27 @@ Bybit as a fallback, no API key needed:
 from __future__ import annotations
 
 import datetime as dt
+import json
 import math
 import time
+import urllib.parse
+import urllib.request
 
 import numpy as np
-import requests
 from scipy.optimize import least_squares
 from scipy.stats import norm
 
 YEAR = 365.0 * 86_400
 _trapz = getattr(np, "trapezoid", None) or np.trapz      # numpy 2 renamed trapz
 UA = {"User-Agent": "tessera-options/1.0"}
+
+
+def _get(url, params=None, timeout=12):
+    """GET JSON with the standard library (no extra dependency)."""
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return json.load(r)
 # Deribit fees: 0.03% of the underlying per option, capped at 12.5% of the option price; futures 0.05%.
 OPT_FEE, OPT_CAP, FUT_FEE = 0.0003, 0.125, 0.0005
 
@@ -159,11 +169,9 @@ def _expiry(code):
 
 
 def _deribit(coin):
-    r = requests.get("https://www.deribit.com/api/v2/public/get_book_summary_by_currency",
-                     params={"currency": coin, "kind": "option"}, headers=UA, timeout=12)
-    r.raise_for_status()
+    d = _get("https://www.deribit.com/api/v2/public/get_book_summary_by_currency", {"currency": coin, "kind": "option"})
     rows = []
-    for x in r.json()["result"]:
+    for x in d["result"]:
         try:
             _, d, k, cp = x["instrument_name"].split("-")
         except ValueError:
@@ -178,8 +186,7 @@ def _deribit(coin):
                      "oi": x.get("open_interest") or 0, "vol24": x.get("volume") or 0})
     spot = None
     try:
-        q = requests.get("https://www.deribit.com/api/v2/public/get_index_price",
-                         params={"index_name": coin.lower() + "_usd"}, headers=UA, timeout=8).json()
+        q = _get("https://www.deribit.com/api/v2/public/get_index_price", {"index_name": coin.lower() + "_usd"}, timeout=8)
         spot = q["result"]["index_price"]
     except Exception:  # noqa: BLE001
         pass
@@ -187,11 +194,9 @@ def _deribit(coin):
 
 
 def _bybit(coin):
-    r = requests.get("https://api.bybit.com/v5/market/tickers", params={"category": "option", "baseCoin": coin},
-                     headers=UA, timeout=12)
-    r.raise_for_status()
+    d = _get("https://api.bybit.com/v5/market/tickers", {"category": "option", "baseCoin": coin})
     rows, spot = [], None
-    for x in r.json()["result"]["list"]:
+    for x in d["result"]["list"]:
         parts = x["symbol"].split("-")
         if len(parts) < 4:
             continue
@@ -219,8 +224,7 @@ def chain(coin="BTC"):
 def realized(coin="BTC"):
     """Close-to-close realized vol (annualised) from hourly perp candles."""
     try:
-        r = requests.get("https://api.bybit.com/v5/market/kline", params={"category": "linear", "symbol": coin + "USDT",
-                         "interval": "60", "limit": 721}, headers=UA, timeout=10).json()
+        r = _get("https://api.bybit.com/v5/market/kline", {"category": "linear", "symbol": coin + "USDT", "interval": "60", "limit": 721}, timeout=10)
         c = np.array([float(x[4]) for x in r["result"]["list"]][::-1])
     except Exception:  # noqa: BLE001
         return None
