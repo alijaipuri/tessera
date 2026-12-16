@@ -465,6 +465,5 @@ Put HTTPS in front of it (Caddy or nginx) before exposing it beyond your machine
 * Herbster & Warmuth (1998). *Tracking the best expert* (fixed share).
 * Gneiting & Raftery (2007). *Strictly proper scoring rules.*
 * Page (1954). *Continuous inspection schemes* (Page-Hinkley).
-* Calibrain Harness, github.com/zadescoxp/calibrain-harness (MIT), the inspiration for the forecast-harness discipline.
 * Typefaces: Cormorant Garamond, IBM Plex Sans and IBM Plex Mono (SIL Open Font License), served locally.
 * Data: Bybit, Binance, OKX and Coinbase public APIs; Open-Meteo (CC BY 4.0); Manifold Markets API; alternative.me Fear & Greed; CoinDesk / Cointelegraph / Decrypt RSS.
