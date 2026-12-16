@@ -182,39 +182,6 @@ produce a best Sharpe of about 1.79. Verdict: **DO NOT DEPLOY**. Funding carry (
 
 ---
 
-## How Tessera compares with Calibrain Harness
-
-Tessera's forecast harness is inspired by [Calibrain Harness](https://github.com/zadescoxp/calibrain-harness) (MIT): ask models
-structured questions every bar, score them against base rates, and trade only validated edges. Tessera is an independent
-implementation (no Calibrain code) that keeps that discipline and extends it in every direction:
-
-| | Calibrain Harness | Tessera |
-|---|---|---|
-| Forecasters | LLMs via API (per-call cost, non-deterministic) | local logit / GBM / simplex ensemble / **self-evolving champion**. Free, deterministic, 4 models × 12 symbols every bar |
-| Questions, scoring, base rates, w-calibration, validation gates, drift (Page-Hinkley) | ✓ | ✓ (same ideas, independent windows, bootstrap CIs) |
-| Consistency probes, baselines, edge vs cost, runs, report export | ✓ | ✓ + base-rate-only control policy, break-even cost per symbol |
-| Event triggers, regime filters, dynamic sizing, caps, break-even, maker entries, funding | ✓ | ✓ |
-| Demo/testnet execution, kill switch, keys dialog | ✓ | ✓ (demo/testnet allow-list hard-coded; keys 0600, never sent to the browser) |
-| News, liquidation tape, derivatives | ✓ | ✓ + **market-labelled** headline IC |
-| Self-improvement | — | **champion/challenger with multiple-testing control**; online RLS experts |
-| Multi-venue order flow | roadmap | **5 venues live**, clock-corrected lead-lag, consolidated BBO, cross-venue arb monitor |
-| Microstructure models | Hawkes, queue model | + OFI/MLOFI, Kyle's λ, VPIN, markouts by size, walls |
-| Tick-level alpha and market making | — | prequential tick alpha, shadow GLFT MM against the real queue |
-| Backtest overfitting | — | **Deflated Sharpe, PSR, MinTRL, PBO/CSCV**, walk-forward, capacity |
-| Execution research | execution-quality stats | + **SOR**, **Almgren–Chriss**, implementation shortfall |
-| Beyond markets | — | **Forecast arena** (weather, prediction markets) |
-| Performance engineering | — | **C++ order book** benchmark, HFT simulator with ITCH 5.0 |
-| Track record | — | **hash-chained forecast ledger** with one-click verification |
-| Notifications | — | alert inbox + Telegram / Discord / Slack push |
-| Portfolio risk | caps | + correlation matrix, BTC beta, VaR (parametric + historical) |
-| Multi-user | — | accounts, roles, invite codes, audit log, read-only public mode |
-| Options & volatility | — | **live SVI vol surface**, desk grid, arbitrage checks, risk-neutral density, dealer gamma |
-| Pre-trade risk controls | kill switch, caps | + **independent risk gateway**: 10 timed checks per order, throttle, price collar, daily-loss auto-kill |
-| Desktop | Electron app | native app for **macOS (Apple Silicon + Intel) and Windows**, one-line checksum-verified installers |
-| Phone | — | **Android app, iOS app** (web install or sideload) and an installable web app |
-
----
-
 ## Architecture
 
 ```mermaid
