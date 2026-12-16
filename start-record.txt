@@ -1,0 +1,7 @@
+Starting: Intent { cmp=io.github.alijaipuri.tessera/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.alijaipuri.tessera/.MainActivity
+TotalTime: 388
+WaitTime: 396
+Complete
