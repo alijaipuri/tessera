@@ -8,7 +8,7 @@ It forecasts, validates, executes and self-improves, and shows every number it r
 <p align="center">
   <a href="https://alijaipuri.github.io/tessera/?v=6"><b>Website &amp; live demo</b></a> ·
   <a href="https://alijaipuri.github.io/tessera/?v=6#watch">Watch it run (2½ min video)</a> ·
-  <a href="https://alijaipuri.github.io/tessera/?v=7#download"><b>Full terminal in your browser</b></a> ·
+  <!--live-link--><a href="https://coupled-incident-accidents-customs.trycloudflare.com"><b>Open the live terminal</b></a><!--/live-link--> ·
   <a href="#download"><b>Download the app</b></a> ·
   <a href="https://alijaipuri.github.io/tessera/app/">Phone app</a> ·
   <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
@@ -64,7 +64,7 @@ Your models, settings, keys and trades stay in a private folder in your account 
 | | How | What you get |
 |---|---|---|
 | **Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/?v=6#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
-| **Full terminal in the browser** | Open it from **[the website](https://alijaipuri.github.io/tessera/?v=7#download)** (the hosted link changes when the host restarts; the website always shows the current one, and says when it's offline) | Every screen of the real terminal running live: self-improving models, paper forward test, options desk. Read-only for visitors. Hosted from the developer's machine, so it isn't always on. |
+| **Full terminal in the browser** | **<!--live-link--><a href="https://coupled-incident-accidents-customs.trycloudflare.com">Open the live terminal</a><!--/live-link-->**, or from [the website](https://alijaipuri.github.io/tessera/?v=7#download), which also says when it's offline. The address changes when the host restarts and is updated here automatically. | Every screen of the real terminal running live: self-improving models, paper forward test, options desk. Read-only for visitors. Hosted from the developer's machine, so it isn't always on. |
 | **Desktop app** | [Download](#download) for macOS or Windows | The full terminal in its own window, with your data kept on your computer. |
 | **Phone app** | [Android APK](#download) · [iPhone (Safari › Add to Home Screen)](https://alijaipuri.github.io/tessera/app/) | Live markets, the options volatility desk and the verified track record. Read-only: it places no orders. |
 | **Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/?v=6)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
