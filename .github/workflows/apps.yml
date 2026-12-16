@@ -181,9 +181,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: warn }
+      - name: Publish screenshots and logs to the ci-shots-android branch
+        if: always() && github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          mkdir -p shots && cd shots
+          git init -q -b ci-shots-android
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "android smoke test of ${GITHUB_SHA}" > README.md
+          git add -A && git commit -qm "android smoke test ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots-android
 
   ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel        # Intel Macs are reliably available; Xcode cross-builds the arm64 device app
     steps:
       - uses: actions/checkout@v5
       - name: Tools
@@ -217,24 +227,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots-ios, path: shots, if-no-files-found: warn }
-
-  # Screenshots from the emulator and simulator, readable without signing in: the `ci-shots` branch.
-  shots:
-    needs: [android-test, ios]
-    if: always() && github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: shots-*, path: shots, merge-multiple: true }
-      - name: Publish to the ci-shots branch
+      - name: Publish screenshots and logs to the ci-shots-ios branch
+        if: always() && github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
         run: |
-          cd shots && ls -la
-          git init -q -b ci-shots
+          mkdir -p shots && cd shots
+          git init -q -b ci-shots-ios
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo "Screenshots from the app smoke tests of ${GITHUB_SHA}." > README.md
-          git add -A && git commit -qm "smoke-test screenshots for ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots
+          echo "ios smoke test of ${GITHUB_SHA}" > README.md
+          git add -A && git commit -qm "ios smoke test ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots-ios
 
   release:
     needs: [desktop, android, android-test, ios]
