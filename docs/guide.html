@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera guide · what everything does</title>
+<meta name="description" content="How Tessera works, what each screen shows and what every button does.">
+<meta name="theme-color" content="#090d15">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css?v=9">
+</head>
+<body class="guide">
+<header class="nav"><a class="brand" href="index.html"><span>TESSERA</span></a>
+  <nav><a href="index.html">Home</a><a href="index.html#tour">Tour</a><a href="index.html#download">Download</a></nav></header>
+<main class="gmain">
+<h1 id="tessera-guide-what-everything-does">Tessera guide: what everything does</h1>
+<p>A plain-language map of the whole project: how it works, every screen, every panel and every button.
+If you are viewing the public web version you are a <strong>guest</strong>: you can look at everything, but buttons that
+change settings or trading are disabled.</p>
+<p><strong>Contents:</strong> <a href="#how-it-works">How it works</a> · <a href="#the-six-questions">Six questions</a> · <a href="#the-four-models">Four models</a> ·
+<a href="#top-bar-every-screen">Top bar</a> · <a href="#the-screens">Screens</a> · <a href="#command-line">Command line</a> ·
+<a href="#settings-and-dialogs">Dialogs</a> · <a href="#accounts">Accounts</a> · <a href="#safety">Safety</a> · <a href="#the-other-apps">Other apps</a> · <a href="#words-you-will-see">Words</a></p>
+<h2 id="how-it-works">How it works</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Data in</td>
+<td>Every 5 minutes Tessera pulls fresh prices for 12 markets: BTC, ETH, SOL, XRP, DOGE, BNB, HYPE, LINK, gold, NVIDIA, Tesla and Apple.</td>
+<td>Real, live market data from the exchange's public API.</td>
+</tr>
+<tr>
+<td>2. Forecast</td>
+<td>4 models each answer 6 questions about the next hour for every market.</td>
+<td>"Will it go up?", "Will a trade hit its target before its stop?" and so on.</td>
+</tr>
+<tr>
+<td>3. Decide</td>
+<td>A paper trade opens only if the expected profit after fees and slippage clears a threshold, and the model has proven itself on that market.</td>
+<td>Otherwise it records PASS and the reason. Most bars are passes, by design.</td>
+</tr>
+<tr>
+<td>4. Score</td>
+<td>An hour later the market reveals the answer, and every forecast is graded.</td>
+<td>Honest scorekeeping: you can see whether the models really know anything.</td>
+</tr>
+<tr>
+<td>5. Improve</td>
+<td>New "challenger" models run in the background and replace the "champion" only if they win by a statistically significant margin.</td>
+<td>The self-improving part.</td>
+</tr>
+<tr>
+<td>6. Record</td>
+<td>Every forecast is sealed in a SHA-256 hash chain before its outcome is known.</td>
+<td>Proof that no forecast was edited afterwards.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-six-questions">The six questions</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Question</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction ↑</td>
+<td>Chance the price is higher in 1 hour</td>
+</tr>
+<tr>
+<td>Long bracket</td>
+<td>If you buy now, does it hit the profit target, hit the stop-loss, or run out of time first?</td>
+</tr>
+<tr>
+<td>Short bracket</td>
+<td>The same, for betting the price falls</td>
+</tr>
+<tr>
+<td>Big move</td>
+<td>Chance of an unusually large move in the next hour</td>
+</tr>
+<tr>
+<td>Mean reversion</td>
+<td>Chance a stretched price snaps back toward its average</td>
+</tr>
+<tr>
+<td>Return distribution</td>
+<td>Chances for 5 ranges of outcome, from a big fall to a big rise</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-four-models">The four models</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Button</th>
+<th>Model</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOGIT</td>
+<td>Logistic regression</td>
+<td>Simple, stable baseline</td>
+</tr>
+<tr>
+<td>GBM</td>
+<td>Gradient boosting</td>
+<td>Decision trees that catch non-linear patterns</td>
+</tr>
+<tr>
+<td>ENS</td>
+<td>Ensemble</td>
+<td>A blend of the models</td>
+</tr>
+<tr>
+<td>EVO</td>
+<td>Self-improving champion</td>
+<td>The current winner of the champion/challenger loop</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four forecast all the time. The one selected in the top bar is the <strong>primary model</strong>: its forecasts drive the
+trading decisions (admin only). Every screen can still show any model.</p>
+<h2 id="top-bar-every-screen">Top bar (every screen)</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TESSERA logo</td>
+<td>The app name; click to go back to Markets</td>
+</tr>
+<tr>
+<td>Screen tabs (Markets … Log)</td>
+<td>Switch screens. Keys F1 to F12 jump straight to the first twelve.</td>
+</tr>
+<tr>
+<td>🔔 Bell</td>
+<td>Alert inbox: trades opened and closed, markets gaining or losing validation, drift alarms, model promotions, engine errors. The number is unread alerts.</td>
+</tr>
+<tr>
+<td>User menu</td>
+<td>Who you are signed in as; change password, manage users and invites, audit log (admins), sign out</td>
+</tr>
+<tr>
+<td>KILL</td>
+<td>Kill switch. Blocks every new trade at once; open positions are still managed. Click again (or <code>unkill</code>) to release. Admin only.</td>
+</tr>
+<tr>
+<td>Venue status</td>
+<td>Where data comes from and the engine state, e.g. "LIVE · paper · run 1" or "catching up"</td>
+</tr>
+<tr>
+<td>Price tape</td>
+<td>Scrolling prices and 24-hour changes for the watchlist</td>
+</tr>
+<tr>
+<td>LOGIT · GBM · ENS · EVO</td>
+<td>Choose the primary model that drives decisions (admin)</td>
+</tr>
+<tr>
+<td>Strict / Explore switch</td>
+<td>Strict trades only when every gate passes. Explore also trades the preferred side at reduced risk when the strict gates block it, to collect data; it is not edge.</td>
+</tr>
+<tr>
+<td>Command /</td>
+<td>Opens the command line (or press /)</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>Current time in UTC; every bar and forecast is stamped in UTC</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-screens">The screens</h2>
+<h3 id="markets-f1-the-cockpit">Markets (F1): the cockpit</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watchlist</td>
+<td>The 12 markets with price and 24-hour change. ◆ = validated (the model may trade it). Click a row to open that market.</td>
+</tr>
+<tr>
+<td>Market map</td>
+<td>The exchange's top perpetuals as boxes: size = 24-hour trading volume, colour = price change</td>
+</tr>
+<tr>
+<td>Instrument header</td>
+<td>Price, 24h change, high, low, turnover, open interest (money in open futures positions) and funding rate (fee between longs and shorts)</td>
+</tr>
+<tr>
+<td>1m · 5m · 15m · 1h · 4h</td>
+<td>Chart candle length</td>
+</tr>
+<tr>
+<td>Indicators</td>
+<td>EMA 20 and EMA 50 (moving averages) and VWAP (volume-weighted average price) on the chart</td>
+</tr>
+<tr>
+<td>Brackets</td>
+<td>Shows the stop and target the model is pricing for a long and a short</td>
+</tr>
+<tr>
+<td>Decisions</td>
+<td>Marks the model's decisions and trades on the chart (▲ long, ▼ short, with exits)</td>
+</tr>
+<tr>
+<td>RSI · MACD · Off</td>
+<td>The momentum panel under the chart</td>
+</tr>
+<tr>
+<td>Model signal</td>
+<td>The primary model's current view: P(up), chance of a big move, EV long and EV short, and PASS or TRADE with the reason. Calibrated = the probability after calibration; raw = before; base rate = how often it happens normally.</td>
+</tr>
+<tr>
+<td>EV long / EV short</td>
+<td>Expected result in R (1R = the amount risked) after fees and slippage. It must beat the threshold (e.g. 0.10R) to trade.</td>
+</tr>
+<tr>
+<td>Paper account</td>
+<td>Pretend $10,000 account: equity, return, day P&amp;L, realised P&amp;L, open risk, number of trades, win rate</td>
+</tr>
+<tr>
+<td>Order book</td>
+<td>Live resting buy (green) and sell (red) orders, with spread and mid price</td>
+</tr>
+<tr>
+<td>Decisions tab</td>
+<td>Every model decision this bar for every market, with probabilities, EV and the reason</td>
+</tr>
+<tr>
+<td>Positions tab</td>
+<td>Open paper positions: entry, stop, target, unrealised P&amp;L</td>
+</tr>
+<tr>
+<td>Trades tab</td>
+<td>Closed paper trades</td>
+</tr>
+<tr>
+<td>Time &amp; sales tab</td>
+<td>Live trades printing on the exchange</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="evaluation-f2-is-the-model-any-good">Evaluation (F2): is the model any good?</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question and model pickers</td>
+<td>Choose which of the six questions and which model to score</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>When the model says 30%, does it happen about 30% of the time? Points on the diagonal = well calibrated.</td>
+</tr>
+<tr>
+<td>PIT histogram</td>
+<td>For the return distribution: flat = honest spreads; a U or a hump = over- or under-confident</td>
+</tr>
+<tr>
+<td>Walk-forward skill vs base</td>
+<td>Day by day, is the model beating simple base rates out of sample?</td>
+</tr>
+<tr>
+<td>Log-loss reduction</td>
+<td>How much better than "climatology" (always guessing the historical rate) the model is; above zero = skill</td>
+</tr>
+<tr>
+<td>EV ranking</td>
+<td>Sorts forecasts into tenths by predicted EV and shows what they actually earned. A rising staircase = the EV is meaningful.</td>
+</tr>
+<tr>
+<td>Consistency probes</td>
+<td>Sanity checks, e.g. a mirrored market should get the mirrored forecast</td>
+</tr>
+<tr>
+<td>Baselines</td>
+<td>Realised R of simple rules (always long, momentum and so on) for comparison</td>
+</tr>
+<tr>
+<td>Table view</td>
+<td>Every question × every model in one table</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="validation-f3-which-markets-may-it-trade">Validation (F3): which markets may it trade?</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per-symbol bracket skill (90% CI)</td>
+<td>Skill on each market with a confidence interval. Only when the whole interval is above zero does the market get its ◆ and become tradable.</td>
+</tr>
+<tr>
+<td>Page-Hinkley drift</td>
+<td>A detector for the model getting worse. Crossing the line raises a drift alarm, which pauses or demotes trading on that market.</td>
+</tr>
+<tr>
+<td>Skill by hour / session / regime / event</td>
+<td>Where the edge lives: Asia vs US hours, trending vs ranging markets, around news events</td>
+</tr>
+<tr>
+<td>Edge vs cost</td>
+<td>Expected edge per market against its trading costs</td>
+</tr>
+<tr>
+<td>Execution quality</td>
+<td>Slippage of real entries compared with the model's assumption</td>
+</tr>
+<tr>
+<td>Forecast ledger</td>
+<td>The SHA-256 hash chain of live forecasts. <strong>Verify the whole chain</strong> re-checks every link; <strong>Download</strong> exports it. Publish the head hash anywhere public and nobody can rewrite history later.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="trades-f4-the-track-record">Trades (F4): the track record</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equity curve</td>
+<td>The paper account's value over time</td>
+</tr>
+<tr>
+<td>R multiples</td>
+<td>Each trade's result in units of risk</td>
+</tr>
+<tr>
+<td>Runs</td>
+<td>Each settings change starts a new run so results never mix</td>
+</tr>
+<tr>
+<td>Missed entries</td>
+<td>Trades the model wanted but could not take (too much slippage, a risk-gateway rejection and so on)</td>
+</tr>
+<tr>
+<td>Trade log</td>
+<td>Every trade: time, market, side, entry, exit, why it closed, R, P&amp;L</td>
+</tr>
+<tr>
+<td>Portfolio risk</td>
+<td>Correlation of hourly returns, gross and net exposure, BTC beta, and value at risk of the open book</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="models-f5-self-improvement">Models (F5): self-improvement</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily log-loss per model</td>
+<td>Lower is better; shows which model is winning each day</td>
+</tr>
+<tr>
+<td>What the champion uses</td>
+<td>Permutation importance: which inputs the champion relies on most</td>
+</tr>
+<tr>
+<td>Lineage</td>
+<td>The family tree of champions and challengers, and when each was promoted and why</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="news-f6-market-context">News (F6): market context</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fear &amp; Greed index</td>
+<td>A crowd-sentiment gauge over 60 days</td>
+</tr>
+<tr>
+<td>Funding rate history</td>
+<td>What longs pay shorts (or the reverse); high positive funding = crowded longs</td>
+</tr>
+<tr>
+<td>Open interest</td>
+<td>Money in open futures positions; rising with price = new money joining the move</td>
+</tr>
+<tr>
+<td>Long/short account ratio</td>
+<td>Share of accounts that are long</td>
+</tr>
+<tr>
+<td>Headlines</td>
+<td>Latest crypto news</td>
+</tr>
+<tr>
+<td>Liquidations</td>
+<td>Forced closures of leveraged traders, live</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="micro-f7-microstructure-how-high-frequency-firms-see-a-market">Micro (F7): microstructure, how high-frequency firms see a market</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coin buttons</td>
+<td>Choose BTC, ETH or SOL</td>
+</tr>
+<tr>
+<td>Feed health</td>
+<td>Latency from each exchange to this machine, clock-corrected</td>
+</tr>
+<tr>
+<td>Consolidated BBO</td>
+<td>Best bid and ask on 5 venues side by side (Bybit, Binance perp and spot, OKX, Coinbase)</td>
+</tr>
+<tr>
+<td>Lead-lag</td>
+<td>Which venue moves first, in milliseconds</td>
+</tr>
+<tr>
+<td>Queue model</td>
+<td>Chance the next price move is up given the order-book imbalance</td>
+</tr>
+<tr>
+<td>Order-flow imbalance, VPIN, Kyle's λ</td>
+<td>Pressure from buyers vs sellers, flow "toxicity" (informed traders), and price impact per dollar</td>
+</tr>
+<tr>
+<td>Trade markouts by size</td>
+<td>How the price moves after big vs small trades</td>
+</tr>
+<tr>
+<td>Book walls</td>
+<td>Unusually large resting orders</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="alpha-f8-very-short-term-signals">Alpha (F8): very short-term signals</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IC by horizon</td>
+<td>How well the 100 ms model predicts returns 0.1 s to 60 s ahead (IC = correlation), with confidence intervals and tradability after fees</td>
+</tr>
+<tr>
+<td>Expert weights / ensemble coefficients</td>
+<td>How the online model blends its experts, updating live</td>
+</tr>
+<tr>
+<td>Shadow market maker</td>
+<td>A GLFT market maker quoting SOL, simulated against the real order book and queue. <strong>Apply &amp; reset</strong> changes its settings (risk aversion and so on) and restarts it.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="execution-f9-how-to-trade-without-moving-the-price">Execution (F9): how to trade without moving the price</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Venue</td>
+<td>Connection to Bybit <strong>demo or testnet</strong> only. <strong>Venue keys…</strong> stores practice API keys, <strong>Test connection</strong> checks them, <strong>AUTO-TRADE</strong> sends the model's trades to that practice account (off by default; admin only).</td>
+</tr>
+<tr>
+<td>Pre-trade risk gateway</td>
+<td>The 10 checks every live order must pass. <strong>Save limits</strong> changes them (admin); <strong>Check</strong> dry-runs an example order and shows which checks it would fail and how long each took. Recent decisions are listed.</td>
+</tr>
+<tr>
+<td>Smart order router</td>
+<td>Enter coin, side and dollar size, then <strong>Route</strong>: splits the order across venues' live order books for the lowest total cost including fees</td>
+</tr>
+<tr>
+<td>Almgren–Chriss</td>
+<td>Enter coin, size and horizon, then <strong>Solve</strong>: the optimal schedule for working a large order over time, balancing price impact against risk</td>
+</tr>
+<tr>
+<td>Native core</td>
+<td>The C++ order book against the Python one on the same 300,000 messages: speed per message</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="lab-f10-test-a-strategy-like-a-risk-committee">Lab (F10): test a strategy like a risk committee</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbol, Bars, Days</td>
+<td>Which market, candle size and how much history</td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td>A strategy family (momentum, mean reversion and so on); every parameter combination counts as a trial. Or <strong>my signal (CSV)</strong>: paste your own timestamp,position lines.</td>
+</tr>
+<tr>
+<td>Taker fee bp</td>
+<td>Trading cost used in the test</td>
+</tr>
+<tr>
+<td>Run</td>
+<td>Runs the backtest with fees, half-spread and funding</td>
+</tr>
+<tr>
+<td>Equity vs buy &amp; hold</td>
+<td>Best configuration against just holding</td>
+</tr>
+<tr>
+<td>Every trial · Sharpe</td>
+<td>All configurations tried; many trials make a lucky winner likely</td>
+</tr>
+<tr>
+<td>Deflated Sharpe, PSR, MinTRL</td>
+<td>Is the best Sharpe still significant after counting how many trials were tried?</td>
+</tr>
+<tr>
+<td>CSCV / PBO</td>
+<td>Probability of backtest overfitting: how often the in-sample winner is below median out of sample</td>
+</tr>
+<tr>
+<td>Cost sensitivity</td>
+<td>How fast the edge dies as costs rise</td>
+</tr>
+<tr>
+<td>Signal IC decay</td>
+<td>How long the signal keeps predicting</td>
+</tr>
+<tr>
+<td>Walk-forward</td>
+<td>Choose settings on the past only, then test on what came next</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>How much money the strategy could trade before its own impact eats the edge, from the live book</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="arena-f11-scoring-other-forecasts">Arena (F11): scoring other forecasts</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weather</td>
+<td>Brier skill of weather services' rain forecasts by lead time, per city, with reliability</td>
+</tr>
+<tr>
+<td>Prediction markets</td>
+<td>How well Manifold crowds' probabilities a week before close matched what happened</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="options-f12-what-the-options-market-expects">Options (F12): what the options market expects</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BTC / ETH and expiry picker</td>
+<td>Choose the coin and option expiry</td>
+</tr>
+<tr>
+<td>30-day ATM implied vs realised</td>
+<td>Volatility the market prices against what actually happened; the gap is the variance premium</td>
+</tr>
+<tr>
+<td>25Δ risk reversal</td>
+<td>Puts vs calls: negative = traders pay up for crash protection</td>
+</tr>
+<tr>
+<td>Implied move</td>
+<td>The ± move the options price in by expiry (one standard deviation)</td>
+</tr>
+<tr>
+<td>Static arbitrage</td>
+<td>Checks quotes for put-call parity, spread and butterfly violations after fees; "none" = clean prices</td>
+</tr>
+<tr>
+<td>Volatility smile</td>
+<td>Implied vol by strike with a fitted SVI curve and the bid-ask range of each quote</td>
+</tr>
+<tr>
+<td>Market-implied distribution</td>
+<td>The probability curve of the price at expiry, read off option prices. <strong>Ask</strong> gives the chance it ends above any price you type. It prices risk; it is not a forecast.</td>
+</tr>
+<tr>
+<td>Term structure</td>
+<td>Implied vol by expiry, and forward vol between expiries</td>
+</tr>
+<tr>
+<td>Dealer gamma by strike</td>
+<td>Estimated hedging pressure from option dealers by strike</td>
+</tr>
+<tr>
+<td>Desk grid</td>
+<td>Implied vol at 10Δ, 25Δ and ATM for each expiry, with risk reversals and butterflies</td>
+</tr>
+<tr>
+<td>Chain</td>
+<td>The raw option quotes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="academy-log-and-simulator">Academy, Log and Simulator</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Screen</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Academy</td>
+<td>14 short lessons (calibration, walk-forward, microstructure, options and more); <strong>Open</strong> jumps to the screen each one explains</td>
+</tr>
+<tr>
+<td>Log</td>
+<td>Everything the engine did, timestamped: decisions, trades, promotions, errors</td>
+</tr>
+<tr>
+<td>Simulator (<code>/hft</code>)</td>
+<td>The original HFT lab: a synthetic exchange, an ITCH 5.0 feed handler and a market-making bot, with latency and adverse-selection experiments</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="command-line">Command line</h2>
+<p>Press <strong>/</strong> (or click Command) and type:</p>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ask SOL</code></td>
+<td>Forecast any perpetual right now, with consistency probes; <strong>Open chart</strong> jumps to it</td>
+</tr>
+<tr>
+<td><code>sym ETH</code></td>
+<td>Open a market on the Markets screen</td>
+</tr>
+<tr>
+<td><code>eval</code> · <code>valid</code> · <code>trades</code> · <code>models</code> · <code>news</code></td>
+<td>Open those screens</td>
+</tr>
+<tr>
+<td><code>micro BTC</code> · <code>alpha ETH</code> · <code>exec</code> · <code>lab</code> · <code>arena</code> · <code>options</code> · <code>learn</code></td>
+<td>Open the desk screens</td>
+</tr>
+<tr>
+<td><code>lab momentum SOL 60</code></td>
+<td>Backtest a strategy family on a market and bar size</td>
+</tr>
+<tr>
+<td><code>primary evo</code></td>
+<td>Set the primary model (logit, gbm, ens, evo)</td>
+</tr>
+<tr>
+<td><code>explore on</code> / <code>explore off</code></td>
+<td>Explore mode</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>Strategy settings / start a new run</td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>Demo/testnet API keys</td>
+</tr>
+<tr>
+<td><code>universe</code></td>
+<td>Choose which markets are traded</td>
+</tr>
+<tr>
+<td><code>run &lt;label&gt;</code></td>
+<td>Start a new run with a name</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td>Download a Markdown report</td>
+</tr>
+<tr>
+<td><code>alerts</code> · <code>notify</code></td>
+<td>Alert inbox; push alerts to Telegram, Discord or Slack</td>
+</tr>
+<tr>
+<td><code>ledger</code> · <code>risk</code></td>
+<td>Forecast ledger; portfolio risk</td>
+</tr>
+<tr>
+<td><code>kill</code> · <code>unkill</code></td>
+<td>Kill switch on and off</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="settings-and-dialogs">Settings and dialogs</h2>
+<h3 id="strategy-configuration-config-admin">Strategy configuration (<code>config</code>, admin)</h3>
+<p>Changes apply to the next decision. <strong>Apply</strong> saves; adding a run label starts a new run so results stay separate.</p>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Min EV (R)</td>
+<td>Minimum expected profit, in R after costs, needed to trade</td>
+</tr>
+<tr>
+<td>Direction margin</td>
+<td>How far P(up) must be from 50%</td>
+</tr>
+<tr>
+<td>Trade trigger</td>
+<td>Trade on every bar, or only around market events</td>
+</tr>
+<tr>
+<td>Require big-move favoured</td>
+<td>Only trade when a big move is more likely than usual</td>
+</tr>
+<tr>
+<td>On drift alarm</td>
+<td>Pause the market, or fall back to base rates</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>Taker (cross the spread now) or maker (rest a limit order)</td>
+</tr>
+<tr>
+<td>IOC cap (bp)</td>
+<td>Maximum slippage allowed on entry</td>
+</tr>
+<tr>
+<td>Break-even after / offset</td>
+<td>Move the stop to entry once a trade is this far in profit</td>
+</tr>
+<tr>
+<td>Charge funding</td>
+<td>Include funding payments in P&amp;L</td>
+</tr>
+<tr>
+<td>Risk per trade</td>
+<td>Share of equity risked per trade</td>
+</tr>
+<tr>
+<td>Explore risk ×</td>
+<td>Risk multiplier for explore-mode trades</td>
+</tr>
+<tr>
+<td>Dynamic sizing</td>
+<td>Size by confidence and edge</td>
+</tr>
+<tr>
+<td>Drawdown throttle</td>
+<td>Cut size after losses</td>
+</tr>
+<tr>
+<td>Max positions / Max same side</td>
+<td>Limits on open trades in total and in one direction</td>
+</tr>
+<tr>
+<td>Max open risk / leverage / notional</td>
+<td>Portfolio-level caps</td>
+</tr>
+<tr>
+<td>Daily loss limit</td>
+<td>Stop trading for the day after this loss</td>
+</tr>
+<tr>
+<td>Taker fee / Maker fee / Model slippage</td>
+<td>Cost assumptions</td>
+</tr>
+<tr>
+<td>Page-Hinkley λ</td>
+<td>Sensitivity of the drift detector</td>
+</tr>
+<tr>
+<td>Allowed regimes</td>
+<td>Only trade in these market regimes (empty = all)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="other-dialogs">Other dialogs</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Dialog</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Venue keys (<code>keys</code>)</td>
+<td>Paste Bybit <strong>demo or testnet</strong> API keys; <strong>Save</strong>. Keys stay on your machine (<code>data/.env</code>) and never reach the browser.</td>
+</tr>
+<tr>
+<td>Universe (<code>universe</code>)</td>
+<td>Top 100 perpetuals by volume, with spread and depth. Pick 3 to 30, then <strong>Rebuild with selection</strong> downloads history and retrains.</td>
+</tr>
+<tr>
+<td>Ask (<code>ask</code>)</td>
+<td>Instant forecast for any market, with probes; <strong>Open chart</strong> goes to it</td>
+</tr>
+<tr>
+<td>Alert delivery (<code>notify</code>)</td>
+<td>Telegram bot or Discord/Slack webhook. <strong>Save</strong>, <strong>Send test</strong>, <strong>Remove destinations</strong>.</td>
+</tr>
+<tr>
+<td>Push notifications…</td>
+<td>In the alert drawer: opens alert delivery</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="accounts">Accounts</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign in</td>
+<td>For servers with accounts</td>
+</tr>
+<tr>
+<td>Create administrator</td>
+<td>First-time setup, only possible on the machine itself</td>
+</tr>
+<tr>
+<td>Create invite code</td>
+<td>Admin makes a one-time code for a new member</td>
+</tr>
+<tr>
+<td>Create account</td>
+<td>Join with an invite code</td>
+</tr>
+<tr>
+<td>Change password</td>
+<td>From the user menu</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>Admin: change roles, disable accounts</td>
+</tr>
+<tr>
+<td>Audit log</td>
+<td>Admin: every state-changing action, who and when</td>
+</tr>
+<tr>
+<td>Roles</td>
+<td>Admin (everything), member (research tools), guest (read-only public view)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="safety">Safety</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paper trading by default</td>
+<td>No real money is used unless you deliberately set it up</td>
+</tr>
+<tr>
+<td>Demo and testnet only</td>
+<td>Even when connected, orders can only reach Bybit's practice servers</td>
+</tr>
+<tr>
+<td>Risk gateway</td>
+<td>Ten checks before any order: kill switch, symbol allowlist, size, stale prices, price collar, fat finger, gross exposure, order rate, duplicates, daily loss</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>One click stops all new trades</td>
+</tr>
+<tr>
+<td>Keys stay local</td>
+<td>API keys are stored only in <code>data/.env</code> on your machine, never logged, never sent to a browser</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-other-apps">The other apps</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>App</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Website</td>
+<td>Project overview, video, live prices, the published track record, downloads, and a link to the live terminal</td>
+</tr>
+<tr>
+<td>Live terminal (browser)</td>
+<td>The full terminal above, read-only, hosted from the developer's machine; not always on</td>
+</tr>
+<tr>
+<td>Desktop app (Mac, Windows)</td>
+<td>The full terminal on your computer. First launch downloads 21 days of history and trains (about 10 minutes).</td>
+</tr>
+<tr>
+<td>Phone app (Android, iPhone, web)</td>
+<td>Markets, an options desk and the track record. Read-only: it places no orders.</td>
+</tr>
+<tr>
+<td>One-line installers</td>
+<td>Install the desktop app from Terminal or PowerShell without the "can't be opened" warning</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="words-you-will-see">Words you will see</h2>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perpetual (perp)</td>
+<td>A futures contract with no expiry, the most traded crypto product</td>
+</tr>
+<tr>
+<td>Paper trading</td>
+<td>Simulated trades on real prices with pretend money</td>
+</tr>
+<tr>
+<td>R</td>
+<td>One unit of risk: the loss if the stop is hit. +2R = won twice what was risked.</td>
+</tr>
+<tr>
+<td>EV</td>
+<td>Expected value: the average result if this exact bet were repeated many times</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>Whether a "70%" happens about 70% of the time</td>
+</tr>
+<tr>
+<td>Base rate / climatology</td>
+<td>How often something happens normally; the bar the model must beat</td>
+</tr>
+<tr>
+<td>Out of sample</td>
+<td>Tested on data the model never saw while learning</td>
+</tr>
+<tr>
+<td>Walk-forward</td>
+<td>Train on the past, test on what came next, step forward, repeat</td>
+</tr>
+<tr>
+<td>Bootstrap CI</td>
+<td>A range for the true skill, from resampling the results</td>
+</tr>
+<tr>
+<td>Regime</td>
+<td>The market's mood: trending, ranging, volatile</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>The model getting worse because the market changed</td>
+</tr>
+<tr>
+<td>Funding</td>
+<td>Periodic payment between longs and shorts on perpetuals</td>
+</tr>
+<tr>
+<td>Open interest</td>
+<td>Total money in open futures positions</td>
+</tr>
+<tr>
+<td>Implied volatility</td>
+<td>The volatility priced into options</td>
+</tr>
+<tr>
+<td>Delta (Δ)</td>
+<td>Option sensitivity to price; 25Δ ≈ a 25% chance of ending in the money</td>
+</tr>
+<tr>
+<td>Slippage</td>
+<td>Paying worse than the quoted price when your order fills</td>
+</tr>
+<tr>
+<td>Hash chain</td>
+<td>Records linked by fingerprints, so any change breaks the chain</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a href="https://alijaipuri.github.io/tessera/">Website</a> · <a href="https://github.com/alijaipuri/tessera#readme">README</a> · <a href="index.html#download">Download</a></p>
+</main>
+</body>
+</html>

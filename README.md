@@ -10,6 +10,7 @@ It forecasts, validates, executes and self-improves, and shows every number it r
   <a href="https://alijaipuri.github.io/tessera/?v=6#watch">Watch it run (2½ min video)</a> ·
   <!--live-link--><a href="https://coupled-incident-accidents-customs.trycloudflare.com"><b>Open the live terminal</b></a><!--/live-link--> ·
   <a href="#download"><b>Download the app</b></a> ·
+  <a href="GUIDE.md">Guide: what everything does</a> ·
   <a href="https://alijaipuri.github.io/tessera/app/">Phone app</a> ·
   <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
   <a href="#quickstart">Run it locally</a>
