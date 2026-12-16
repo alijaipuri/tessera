@@ -6,13 +6,19 @@ APK="$1"; OUT="$2"; PKG=io.github.alijaipuri.tessera
 mkdir -p "$OUT"; fail=0
 adb install -r "$APK" || exit 1
 adb logcat -c
+# warm-up: the emulator's very first WebView start compiles its software GPU pipeline
+adb shell am start -W -n "$PKG/.MainActivity" > /dev/null; sleep 25; adb shell am force-stop "$PKG"
 for tab in markets detail/BTCUSDT options record more; do
   name="${tab//\//-}"
   adb shell am force-stop "$PKG"
   adb shell am start -W -n "$PKG/.MainActivity" --es tab "$tab" > "$OUT/start-$name.txt" 2>&1
   sleep 22
   adb exec-out screencap -p > "$OUT/android-$name.png"
-  if ! adb shell pidof "$PKG" > /dev/null; then
+  pid=$(adb shell pidof "$PKG" | tr -d '\r' || true)
+  if [ -n "$pid" ] && ! adb logcat -d | grep -qE " $pid +$pid I chromium: .*tessera:(quotes|snapshot)"; then
+    echo "FAIL: $tab: the page loaded no data"; fail=1
+  fi
+  if [ -z "$pid" ]; then
     echo "FAIL: app not running after opening $tab"; fail=1
     adb logcat -d | grep -E "ActivityManager.*Killing .*$PKG" | tail -3
   fi
