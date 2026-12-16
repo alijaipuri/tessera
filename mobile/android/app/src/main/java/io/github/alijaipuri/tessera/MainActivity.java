@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -66,6 +67,14 @@ public class MainActivity extends Activity {
                 } catch (ActivityNotFoundException ignored) {
                     // no browser installed: stay put
                 }
+                return true;
+            }
+
+            // If the page's renderer is killed (low memory) don't take the whole app down: start fresh.
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                android.util.Log.w("Tessera", "web renderer gone (crash=" + detail.didCrash() + "), recreating");
+                recreate();
                 return true;
             }
         });
