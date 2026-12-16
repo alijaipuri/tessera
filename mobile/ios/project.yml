@@ -32,8 +32,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.alijaipuri.tessera
         PRODUCT_NAME: Tessera
-        MARKETING_VERSION: "0.7.0"
-        CURRENT_PROJECT_VERSION: "700"
+        MARKETING_VERSION: "0.7.1"
+        CURRENT_PROJECT_VERSION: "701"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

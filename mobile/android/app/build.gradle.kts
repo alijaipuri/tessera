@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.alijaipuri.tessera"
         minSdk = 24
         targetSdk = 35
-        versionCode = (System.getenv("TESSERA_VERSION_CODE") ?: "700").toInt()
-        versionName = System.getenv("TESSERA_VERSION") ?: "0.7.0"
+        versionCode = (System.getenv("TESSERA_VERSION_CODE") ?: "701").toInt()
+        versionName = System.getenv("TESSERA_VERSION") ?: "0.7.1"
     }
 
     signingConfigs {

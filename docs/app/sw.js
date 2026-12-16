@@ -1,5 +1,5 @@
 /* Tessera web app: keep the app shell available offline. Market data always comes from the network. */
-const CACHE = "tessera-app-0.7.0-3";
+const CACHE = "tessera-app-0.7.1";
 const SHELL = ["./", "index.html", "app.css?v=2", "app.js?v=2", "manifest.webmanifest", "vendor/lightweight-charts.standalone.production.js",
   "fonts/CormorantGaramond.woff2", "fonts/IBMPlexSans.woff2", "fonts/IBMPlexMono-400.woff2", "fonts/IBMPlexMono-500.woff2", "icons/icon-192.png", "icons/icon.svg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });

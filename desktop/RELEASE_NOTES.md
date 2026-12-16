@@ -24,6 +24,12 @@ These builds aren't signed with a paid Apple Developer ID or Windows certificate
 - **Windows:** SmartScreen › **More info › Run anyway**.
 - **Android:** allow your browser to install apps when it asks.
 
+## What's new in 0.7.1
+
+- **Guidebook.** A step-by-step guide to using Tessera, followed by a reference to every screen, button, command and setting. It's on the website, in the README, and in the phone app's **More** tab.
+- **Full terminal in the browser.** The website links to a live, read-only copy of the full terminal; nothing to install.
+- **OKX market data.** Set `TESSERA_VENUE=okx` to use OKX public data where Bybit isn't reachable.
+
 ## What's new in 0.7.0
 
 - **Options & volatility desk (F12).** A live implied-vol surface built from 1,000+ Deribit options, with Bybit as the fallback:

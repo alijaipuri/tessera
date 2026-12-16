@@ -2,7 +2,7 @@
    One codebase for the installable web app, the Android app and the iOS app. Public data only;
    nothing here places orders. */
 "use strict";
-const VERSION = "0.7.0";
+const VERSION = "0.7.1";
 const $ = (id) => document.getElementById(id);
 const CSSV = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const C = { up: CSSV("--up"), down: CSSV("--down"), blue: CSSV("--blue"), brass: CSSV("--brass"), brass2: CSSV("--brass-2"), text: CSSV("--text"), t2: CSSV("--text-2"), t3: CSSV("--text-3"), line: CSSV("--line"), line2: CSSV("--line-2"), panel: CSSV("--panel"), bg: CSSV("--bg") };
