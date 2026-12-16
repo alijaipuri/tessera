@@ -253,5 +253,6 @@ document.querySelectorAll(".copy").forEach((b) => (b.onclick = async () => {
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
     await fetch(cfg.url.replace(/\/$/, "") + "/api/auth/me", { mode: "no-cors", signal: ctl.signal, cache: "no-store" });
     btn.href = cfg.url; btn.hidden = false; tag.textContent = "live"; tag.classList.add("on");
+    const nav = document.getElementById("ltNav"); if (nav) { nav.href = cfg.url; nav.hidden = false; }
   } catch (_) { off("The hosted terminal runs on the developer's machine and isn't reachable right now."); }
 })();
