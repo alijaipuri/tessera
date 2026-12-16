@@ -121,12 +121,12 @@ function ivFromPrice(px, F, K, T, cp) {
 const MON = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
 const expiryMs = (code) => { const m = code.match(/^(\d{1,2})([A-Z]{3})(\d{2})$/); return m ? Date.UTC(2000 + +m[3], MON[m[2]], +m[1], 8) : null; };
 async function chainDeribit(coin) {
-  const d = await getJSON(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${coin}&kind=option`);
+  const d = await getJSON(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${coin}&kind=option`, 30000);
   return d.result.map((x) => { const [, e, k, cp] = x.instrument_name.split("-"), F = x.underlying_price;
     return { exp: expiryMs(e), K: +k, cp: cp === "C" ? 1 : -1, F, iv: (x.mark_iv || 0) / 100, bid: x.bid_price ? x.bid_price * F : null, ask: x.ask_price ? x.ask_price * F : null, oi: x.open_interest || 0 }; });
 }
 async function chainBybit(coin) {
-  const d = await getJSON(`https://api.bybit.com/v5/market/tickers?category=option&baseCoin=${coin}`);
+  const d = await getJSON(`https://api.bybit.com/v5/market/tickers?category=option&baseCoin=${coin}`, 30000);
   return d.result.list.map((x) => { const p = x.symbol.split("-"), n = (v) => (+v > 0 ? +v : null);
     return { exp: expiryMs(p[1]), K: +p[2], cp: p[3] === "C" ? 1 : -1, F: +x.underlyingPrice, iv: +x.markIv || 0, bid: n(x.bid1Price), ask: n(x.ask1Price), oi: +x.openInterest || 0 }; });
 }
@@ -157,11 +157,16 @@ function probAbove(sl, L) {     // −∂C/∂K on the interpolated smile
   const h = sl.F * 0.002, c = (K) => black(sl.F, K, sl.T, sl.ivAt(K), 1);
   return Math.min(1, Math.max(0, (c(L - h) - c(L + h)) / (2 * h)));
 }
+let optBusy = false;
 async function loadOptions() {
-  $("oSub").textContent = "Pulling the option chain…";
+  if (optBusy) return; optBusy = true;
+  try { await loadOptionsNow(); } finally { optBusy = false; }
+}
+async function loadOptionsNow() {
+  if (!S.opt) $("oSub").textContent = "Pulling the option chain…";
   let rows = null, venue = null;
   for (const [name, fn] of [["Deribit", chainDeribit], ["Bybit", chainBybit]]) { try { rows = await fn(S.coin); venue = name; if (rows.length) break; } catch (_) { /* next */ } }
-  if (!rows || !rows.length) { $("oSub").textContent = "No options venue reachable from this network."; return; }
+  if (!rows || !rows.length) { $("oSub").textContent = "No options venue reachable right now. Retrying…"; setTimeout(() => S.tab === "options" && loadOptions(), 15000); return; }
   S.opt = buildSurface(rows, venue);
   console.info("tessera:options", venue, S.opt.slices.length);
   const sl = S.opt.slices;
@@ -199,14 +204,19 @@ $("oGo").onclick = askProb; $("oLvl").onkeydown = (e) => e.key === "Enter" && as
 
 // ================================================================ track record (published snapshot)
 async function loadSnap() {
-  const urls = WEB && location.hostname.endsWith("github.io") ? ["../data/snapshot.json"] : [SITE + "data/snapshot.json", "snapshot.json"];
-  for (const u of urls) { try { S.snap = await getJSON(u); console.info("tessera:snapshot", u); return; } catch (_) { /* next */ } }
+  const urls = WEB && location.hostname.endsWith("github.io") ? ["../data/snapshot.json"] : [SITE + "data/snapshot.json"];
+  for (const u of urls) { try { S.snap = await getJSON(u, 20000); console.info("tessera:snapshot", u); return true; } catch (_) { /* next */ } }
+  if (!S.snap && window.TESSERA_SNAPSHOT) { S.snap = window.TESSERA_SNAPSHOT; S.snapBundled = true; console.info("tessera:snapshot bundled"); }
+  return false;
+}
+async function refreshSnap() {          // the bundled copy is a fallback: keep trying for the latest
+  if (await loadSnap()) { S.snapBundled = false; renderList(); if (S.tab === "record") renderRecord(); }
 }
 function renderRecord() {
   const s = S.snap; if (!s) { $("rSub").textContent = "Snapshot unavailable offline."; return; }
   const st = s.trades.stats, val = s.validation, nv = val.filter((v) => v.validated).length;
   const d = (ms) => new Date(ms).toISOString().slice(0, 10);
-  $("rSub").textContent = `${s.symbols.length} markets · ${d(s.window.from)} → ${d(s.window.to)} · ${s.window.bars.toLocaleString()} bars · published ${d(s.generated)}`;
+  $("rSub").textContent = (S.snapBundled ? "Offline copy · " : "") + `${s.symbols.length} markets · ${d(s.window.from)} → ${d(s.window.to)} · ${s.window.bars.toLocaleString()} bars · published ${d(s.generated)}`;
   $("rKpi").innerHTML = [["Return", sgn(st.return_pct) + "%", `${usd(st.net_pnl, 2)} on $10,000 paper`], ["Trades", st.trades, `win rate ${pct(st.win_rate)} · PF ${st.profit_factor.toFixed(2)}`],
     ["Max drawdown", usd(st.max_drawdown, 0), `fees paid ${usd(st.fees, 0)}`], ["Validated markets", `${nv} / ${val.length}`, "skill interval above zero"]]
     .map(([k, v, x]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${x}</div></div>`).join("");
@@ -298,9 +308,11 @@ window.addEventListener("error", (e) => console.error("tessera:error", e.message
   route();
   await loadSnap();
   pollQuotes();
+  renderList();
   if (S.tab === "record") renderRecord();
   if (S.tab === "detail") renderDetail();
   setInterval(() => { if (!document.hidden && (S.tab === "markets" || S.tab === "detail")) pollQuotes(); }, 5000);
   setInterval(() => { if (!document.hidden && S.tab === "options") loadOptions(); }, 30000);
+  setInterval(() => { if (!document.hidden && (!S.snap || S.snapBundled)) refreshSnap(); }, 45000);
   if (WEB && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

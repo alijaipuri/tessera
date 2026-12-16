@@ -135,8 +135,7 @@ jobs:
         run: |
           W=mobile/android/app/src/main/assets/www
           rm -rf "$W" && mkdir -p "$W"
-          cp -R docs/app/. "$W/"
-          cp docs/data/snapshot.json "$W/snapshot.json"
+          bash mobile/tools/bundle-web.sh "$W"
       - name: Release signing key
         if: env.HAS_KEY == 'true'
         run: |
@@ -201,8 +200,7 @@ jobs:
       - name: Bundle the web app and generate the project
         run: |
           rm -rf mobile/ios/www && mkdir -p mobile/ios/www
-          cp -R docs/app/. mobile/ios/www/
-          cp docs/data/snapshot.json mobile/ios/www/snapshot.json
+          bash mobile/tools/bundle-web.sh mobile/ios/www
           V=$(python3 -c "import re; print(re.search(r'__version__ = \"(.+?)\"', open('tessera/__init__.py').read()).group(1))")
           sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$V\"/" mobile/ios/project.yml
           cd mobile/ios && xcodegen generate
@@ -212,7 +210,11 @@ jobs:
           xcodebuild -project Tessera.xcodeproj -scheme Tessera -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -5
       - name: Run on an iPhone simulator
-        run: bash mobile/tools/ios-smoke.sh mobile/ios/build/sim/Build/Products/Release-iphonesimulator/Tessera.app shots
+        run: |
+          A=mobile/ios/build/sim/Build/Products/Release-iphonesimulator/Tessera.app
+          mkdir -p shots
+          { echo "== Info.plist"; plutil -p "$A/Info.plist"; echo "== bundle"; ls -la "$A"; } > shots/ios-bundle.txt
+          bash mobile/tools/ios-smoke.sh "$A" shots
       - name: Build for devices (unsigned .ipa)
         run: |
           cd mobile/ios

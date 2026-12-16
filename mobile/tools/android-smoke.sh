@@ -15,9 +15,14 @@ for tab in markets detail/BTCUSDT options record more; do
   if ! adb shell pidof "$PKG" > /dev/null; then echo "FAIL: app not running after opening $tab"; fail=1; fi
 done
 adb logcat -d > "$OUT/logcat.txt" 2>&1
-grep -E "tessera:|Uncaught|FATAL|AndroidRuntime|render process|Renderer process|crash" "$OUT/logcat.txt" > "$OUT/console.txt" || true
-cat "$OUT/console.txt"
-grep -qE "tessera:error|Uncaught|FATAL EXCEPTION" "$OUT/logcat.txt" && { echo "FAIL: errors in the log"; fail=1; }
+# Only Tessera's own page console and Tessera's own process count; the emulator's system apps log
+# unrelated crashes and exceptions of their own.
+grep -E "chromium.*CONSOLE|I Tessera|W Tessera" "$OUT/logcat.txt" > "$OUT/console.txt" || true
+grep -A3 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep -B1 -A2 "Process: $PKG" > "$OUT/crash.txt" || true
+cat "$OUT/console.txt" | cut -c1-220
+grep -E "CONSOLE.*(tessera:error|Uncaught)" "$OUT/console.txt" && { echo "FAIL: JavaScript error in the app"; fail=1; }
+[ -s "$OUT/crash.txt" ] && { cat "$OUT/crash.txt"; echo "FAIL: the app crashed"; fail=1; }
+grep -q "web renderer gone" "$OUT/logcat.txt" && { echo "FAIL: the web renderer died"; fail=1; }
 for m in tessera:quotes tessera:options tessera:snapshot; do grep -q "$m" "$OUT/logcat.txt" || { echo "FAIL: no $m"; fail=1; }; done
 [ $fail = 0 ] && echo "android smoke test passed"
 exit $fail

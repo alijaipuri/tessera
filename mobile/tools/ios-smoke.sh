@@ -15,6 +15,8 @@ echo "simulator $UDID"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl install "$UDID" "$APP" || exit 1
+sleep 20                                            # let SpringBoard finish settling after boot
+xcrun simctl launch "$UDID" "$BID" > /dev/null; sleep 15; xcrun simctl terminate "$UDID" "$BID" || true   # warm-up launch
 for tab in markets detail/BTCUSDT options record more; do
   name="${tab//\//-}"
   xcrun simctl terminate "$UDID" "$BID" 2> /dev/null || true
