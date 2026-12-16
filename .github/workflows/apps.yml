@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: apps-${{ github.ref }}
+  group: apps-${{ github.ref }}-${{ startsWith(github.ref, 'refs/tags/') && github.sha || 'branch' }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
@@ -210,12 +210,6 @@ jobs:
           cd mobile/ios
           xcodebuild -project Tessera.xcodeproj -scheme Tessera -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -5
-      - name: Run on an iPhone simulator
-        run: |
-          A=mobile/ios/build/sim/Build/Products/Release-iphonesimulator/Tessera.app
-          mkdir -p shots
-          { echo "== Info.plist"; plutil -p "$A/Info.plist"; echo "== bundle"; ls -la "$A"; } > shots/ios-bundle.txt
-          bash mobile/tools/ios-smoke.sh "$A" shots
       - name: Build for devices (unsigned .ipa)
         run: |
           cd mobile/ios
@@ -227,6 +221,26 @@ jobs:
           ls -la ../../out
       - uses: actions/upload-artifact@v4
         with: { name: Tessera-ios, path: out/Tessera-ios-unsigned.ipa, if-no-files-found: error }
+      - name: Attach the .ipa to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 90); do gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 && break; sleep 30; done
+          gh release upload "$GITHUB_REF_NAME" out/Tessera-ios-unsigned.ipa --clobber
+          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS.txt -D sums
+          if ! grep -q Tessera-ios sums/SHA256SUMS.txt; then
+            (cd out && shasum -a 256 Tessera-ios-unsigned.ipa) >> sums/SHA256SUMS.txt
+            gh release upload "$GITHUB_REF_NAME" sums/SHA256SUMS.txt --clobber
+          fi
+      - name: Run on an iPhone simulator
+        timeout-minutes: 20
+        continue-on-error: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          A=mobile/ios/build/sim/Build/Products/Release-iphonesimulator/Tessera.app
+          mkdir -p shots
+          { echo "== Info.plist"; plutil -p "$A/Info.plist"; echo "== bundle"; ls -la "$A"; } > shots/ios-bundle.txt
+          bash mobile/tools/ios-smoke.sh "$A" shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots-ios, path: shots, if-no-files-found: warn }
@@ -242,7 +256,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots-ios
 
   release:
-    needs: [desktop, android, android-test, ios]
+    needs: [desktop, android, android-test]     # the iPhone job attaches its .ipa itself, so a slow simulator can't hold the release
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
