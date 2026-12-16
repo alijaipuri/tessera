@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tessera guide · what everything does</title>
+<title>Tessera guidebook · how to use it</title>
 <meta name="description" content="How Tessera works, what each screen shows and what every button does.">
 <meta name="theme-color" content="#090d15">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,13 +14,196 @@
 <header class="nav"><a class="brand" href="index.html"><span>TESSERA</span></a>
   <nav><a href="index.html">Home</a><a href="index.html#tour">Tour</a><a href="index.html#download">Download</a></nav></header>
 <main class="gmain">
-<h1 id="tessera-guide-what-everything-does">Tessera guide: what everything does</h1>
-<p>A plain-language map of the whole project: how it works, every screen, every panel and every button.
-If you are viewing the public web version you are a <strong>guest</strong>: you can look at everything, but buttons that
-change settings or trading are disabled.</p>
-<p><strong>Contents:</strong> <a href="#how-it-works">How it works</a> · <a href="#the-six-questions">Six questions</a> · <a href="#the-four-models">Four models</a> ·
+<h1 id="tessera-guidebook">Tessera guidebook</h1>
+<p><strong>Part 1</strong> shows you how to use Tessera, step by step. <strong>Part 2</strong> is the reference: every screen, panel and button.
+If you are on the public web version you are a <strong>guest</strong>: you can look at everything, but buttons that change
+settings or trading are disabled.</p>
+<p><strong>Part 1, how to use it:</strong> <a href="#1-get-tessera">Get Tessera</a> · <a href="#2-first-launch">First launch</a> · <a href="#3-read-the-markets-screen-in-60-seconds">Read the Markets screen</a> ·
+<a href="#4-check-whether-the-model-is-any-good">Is the model any good?</a> · <a href="#5-follow-the-paper-trades">Follow the paper trades</a> ·
+<a href="#6-ask-about-any-market">Ask about any market</a> · <a href="#7-ask-the-options-market-a-question">Options questions</a> ·
+<a href="#8-backtest-your-own-idea">Backtest an idea</a> · <a href="#9-see-how-professional-desks-look-at-a-market">See how pros trade</a> ·
+<a href="#10-change-the-strategy-settings">Change the settings</a> · <a href="#11-connect-a-practice-trading-account-optional">Demo trading</a> ·
+<a href="#12-get-alerts-on-your-phone">Alerts</a> · <a href="#13-share-it-with-others">Share it</a> · <a href="#14-learn-the-ideas">Learn</a> · <a href="#troubleshooting">Troubleshooting</a></p>
+<p><strong>Part 2, reference:</strong> <a href="#how-it-works">How it works</a> · <a href="#the-six-questions">Six questions</a> · <a href="#the-four-models">Four models</a> ·
 <a href="#top-bar-every-screen">Top bar</a> · <a href="#the-screens">Screens</a> · <a href="#command-line">Command line</a> ·
 <a href="#settings-and-dialogs">Dialogs</a> · <a href="#accounts">Accounts</a> · <a href="#safety">Safety</a> · <a href="#the-other-apps">Other apps</a> · <a href="#words-you-will-see">Words</a></p>
+<h1 id="part-1-how-to-use-tessera">Part 1: how to use Tessera</h1>
+<h3 id="1-get-tessera">1. Get Tessera</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>You want</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To just look</td>
+<td>Open the website, <a href="https://alijaipuri.github.io/tessera/">https://alijaipuri.github.io/tessera/</a>, and click <strong>● Live terminal</strong> in the top menu. Nothing to install; read-only.</td>
+</tr>
+<tr>
+<td>The full app on a Mac</td>
+<td>Open Terminal and paste <code>curl -fsSL https://alijaipuri.github.io/tessera/install.sh | bash</code>. It installs to Applications and opens.</td>
+</tr>
+<tr>
+<td>The full app on Windows</td>
+<td>Open PowerShell and paste <code>irm https://alijaipuri.github.io/tessera/install.ps1 | iex</code></td>
+</tr>
+<tr>
+<td>It on your phone</td>
+<td>Android: download <strong>Tessera-android.apk</strong> from the website and allow the install. iPhone: open the website's phone app in Safari, then Share › <strong>Add to Home Screen</strong>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-first-launch">2. First launch</h3>
+<ol>
+<li>Open Tessera. The first time, it shows <strong>Preparing Tessera for first use</strong>.</li>
+<li>It downloads 21 days of 5-minute prices for 12 markets, then trains and tests its four models. This takes about 10 minutes, once.</li>
+<li>When the bar reaches <strong>Ready</strong>, the terminal opens on the <strong>Markets</strong> screen and the status in the top-left says <strong>LIVE · paper</strong>: live prices, pretend money.</li>
+<li>Leave it running. Every 5 minutes a new bar closes and the models make fresh forecasts; it gets more interesting over the first hours.</li>
+</ol>
+<h3 id="3-read-the-markets-screen-in-60-seconds">3. Read the Markets screen in 60 seconds</h3>
+<ol>
+<li><strong>Pick a market</strong> in the watchlist on the left (BTC is selected first). A ◆ means the model has proven itself on that market and may trade it.</li>
+<li><strong>Look at the chart.</strong> Switch candle size with <strong>1m 5m 15m 1h 4h</strong>. Green ▲ and red ▼ marks are the model's longs and shorts; dashed lines are the stop and target it is pricing.</li>
+<li><strong>Read the Model signal</strong> (top right):<ul>
+<li><strong>Direction P(up, 1h)</strong>: the chance the price is higher in an hour. 50% = no idea; the blue bar against the base rate shows whether it leans.</li>
+<li><strong>EV long / EV short</strong>: the expected result of a trade after fees, in R (1R = the amount risked). It needs to beat the threshold (e.g. 0.10R) to trade.</li>
+<li><strong>PASS / TRADE</strong> with the reason, e.g. "EV −0.20R &lt; 0.10R" means the trade isn't worth its costs, so it passes.</li>
+</ul>
+</li>
+<li><strong>Check the Paper account</strong> under it: equity, return and win rate of the pretend $10,000.</li>
+<li><strong>Scroll the Decisions tab</strong> under the chart to see what the model decided for every market this bar, and why.</li>
+</ol>
+<blockquote>
+<p>Most of the time the answer is PASS. That's the point: Tessera only trades when the numbers clear the costs.</p>
+</blockquote>
+<h3 id="4-check-whether-the-model-is-any-good">4. Check whether the model is any good</h3>
+<ol>
+<li>Open <strong>Evaluation (F2)</strong>. Pick a question (start with <strong>Long bracket</strong>) and a model (start with <strong>EVO</strong>).</li>
+<li><strong>Reliability</strong>: the dots should sit near the diagonal. When it says 30%, it should happen about 30% of the time.</li>
+<li><strong>Log-loss reduction vs climatology</strong>: above zero means it beats simply guessing the usual rate.</li>
+<li><strong>EV ranking</strong>: the bars should rise from left to right. Forecasts it rated better really did better.</li>
+<li>Open <strong>Validation (F3)</strong>: <strong>Per-symbol skill</strong> shows each market's skill with a 90% confidence range. Only markets whose whole range is above zero get a ◆.</li>
+<li>Watch <strong>Page-Hinkley drift</strong>. If the line crosses its limit, the model has started doing worse on that market, and trading there pauses.</li>
+</ol>
+<h3 id="5-follow-the-paper-trades">5. Follow the paper trades</h3>
+<ol>
+<li>Open <strong>Trades (F4)</strong>.</li>
+<li><strong>Equity curve</strong>: the pretend account over time. <strong>R multiples</strong>: each trade's result in units of risk.</li>
+<li><strong>Trade log</strong>: every trade with entry, exit, why it closed (target, stop or time) and P&amp;L.</li>
+<li><strong>Missed entries</strong>: trades it wanted but skipped (price moved too far, risk limit). It's honest about what it couldn't get.</li>
+<li><strong>Portfolio risk</strong>: how correlated the open trades are and the value at risk, so you can see it isn't secretly making one big bet.</li>
+</ol>
+<h3 id="6-ask-about-any-market">6. Ask about any market</h3>
+<ol>
+<li>Press <strong>/</strong> and type <code>ask SOL</code> (or any coin), then Enter.</li>
+<li>You get an instant forecast with consistency probes. Click <strong>Open chart</strong> to jump to that market.</li>
+<li><code>sym ETH</code> opens a market on the Markets screen directly.</li>
+</ol>
+<h3 id="7-ask-the-options-market-a-question">7. Ask the options market a question</h3>
+<ol>
+<li>Open <strong>Options (F12)</strong>. Choose <strong>BTC</strong> or <strong>ETH</strong> and an expiry date.</li>
+<li>Under <strong>Market-implied distribution</strong>, type a price into <strong>Price at expiry above</strong> and click <strong>Ask</strong>. You get the chance the options market assigns to it ending above that price.</li>
+<li>Read the top cards: <strong>implied vs realised</strong> volatility (are options cheap or dear?), <strong>risk reversal</strong> (negative = people pay for crash protection) and <strong>implied move</strong> (the ± range priced in).</li>
+</ol>
+<blockquote>
+<p>This is what traders pay for protection, not a prediction.</p>
+</blockquote>
+<h3 id="8-backtest-your-own-idea">8. Backtest your own idea</h3>
+<ol>
+<li>Open <strong>Lab (F10)</strong>.</li>
+<li>Fill in <strong>Symbol</strong> (e.g. SOLUSDT), <strong>Bars</strong> (e.g. 1h), <strong>Days</strong> (e.g. 365) and a <strong>Strategy</strong> family, or choose <strong>my signal (CSV)</strong> and paste your own <code>timestamp,position</code> lines.</li>
+<li>Click <strong>Run</strong>. It charges fees, half-spread and funding.</li>
+<li>Read it like a risk committee:<ul>
+<li><strong>Deflated Sharpe / PSR</strong>: is the best result still significant after counting how many settings were tried?</li>
+<li><strong>PBO</strong>: the chance the winner only won by luck. Lower is better; above 50% is a red flag.</li>
+<li><strong>Cost sensitivity</strong>: does the edge survive higher costs?</li>
+<li><strong>Walk-forward</strong>: settings chosen on the past and tested on the future. This is the honest number.</li>
+<li><strong>Capacity</strong>: how much money it could trade before its own trading eats the edge.</li>
+</ul>
+</li>
+</ol>
+<h3 id="9-see-how-professional-desks-look-at-a-market">9. See how professional desks look at a market</h3>
+<ul>
+<li><strong>Micro (F7)</strong>: choose a coin and watch five exchanges at once. See who moves first (lead-lag), buying vs selling pressure, and big "walls" in the order book.</li>
+<li><strong>Alpha (F8)</strong>: a 100-millisecond prediction model and a simulated market maker quoting against the real order book.</li>
+<li><strong>Execution (F9)</strong>: under <strong>Smart order router</strong>, enter a coin, side and size, then <strong>Route</strong> to see the cheapest way to fill across venues. Under <strong>Almgren–Chriss</strong>, <strong>Solve</strong> gives the best schedule for a large order. <strong>Check</strong> in the risk gateway shows which of the 10 safety checks an order would fail.</li>
+</ul>
+<h3 id="10-change-the-strategy-settings">10. Change the strategy settings</h3>
+<p><em>(On your own copy: the desktop app or your own server. Guests can't.)</em></p>
+<ol>
+<li>Press <strong>/</strong>, type <code>config</code> and press Enter.</li>
+<li>Change, for example, <strong>Min EV (R)</strong> (higher = pickier), <strong>Risk per trade</strong>, <strong>Max positions</strong> or <strong>Daily loss limit</strong>.</li>
+<li>Give it a <strong>New run label</strong> so results from different settings stay separate, then click <strong>Apply</strong>.</li>
+<li>Pick which model drives decisions with the <strong>LOGIT / GBM / ENS / EVO</strong> buttons (or <code>primary evo</code>). Switch <strong>Explore</strong> on only to collect data; it is not an edge.</li>
+<li>To change which markets it trades: <code>universe</code>, pick 3 to 30, then <strong>Rebuild with selection</strong>.</li>
+</ol>
+<h3 id="11-connect-a-practice-trading-account-optional">11. Connect a practice trading account (optional)</h3>
+<ol>
+<li>Create a free <strong>Bybit Demo Trading</strong> or <strong>Testnet</strong> account and make an API key there.</li>
+<li>In Tessera open <strong>Execution (F9)</strong> › <strong>Venue keys…</strong> (or <code>keys</code>), paste the key and secret, and <strong>Save</strong>. They stay on your computer only.</li>
+<li>Click <strong>Test connection</strong>.</li>
+<li><strong>AUTO-TRADE</strong> sends the model's trades to that practice account. It's off by default, and Tessera can never reach a real-money account.</li>
+<li>The <strong>KILL</strong> button (top bar) stops all new trades instantly.</li>
+</ol>
+<h3 id="12-get-alerts-on-your-phone">12. Get alerts on your phone</h3>
+<ol>
+<li>Press <strong>/</strong>, type <code>notify</code> and press Enter.</li>
+<li>Paste a Telegram bot token and chat ID, or a Discord/Slack webhook, and <strong>Save</strong>.</li>
+<li><strong>Send test</strong> to check. You'll be told about trades, validation changes, drift alarms and model promotions.</li>
+</ol>
+<h3 id="13-share-it-with-others">13. Share it with others</h3>
+<ul>
+<li>Send the website link, <a href="https://alijaipuri.github.io/tessera/">https://alijaipuri.github.io/tessera/</a>. Its <strong>● Live terminal</strong> button always points to the current live version.</li>
+<li>For a team on your own server: create an admin account, then make <strong>invite codes</strong> from the user menu. Members get the research tools; only admins can trade or change settings.</li>
+</ul>
+<h3 id="14-learn-the-ideas">14. Learn the ideas</h3>
+<p>Open <strong>Academy</strong>: 14 short lessons (calibration, walk-forward testing, microstructure, options and more). Each has an <strong>Open →</strong> button that takes you to the live screen it explains.</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<div class="gtw"><table class="gt">
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac says the app "can't be opened"</td>
+<td>Install with the one-line command in step 1 instead of the .dmg. Or right-click the app › <strong>Open</strong> › <strong>Open</strong>.</td>
+</tr>
+<tr>
+<td>Windows SmartScreen warning</td>
+<td>Click <strong>More info</strong> › <strong>Run anyway</strong>, or use the PowerShell one-liner</td>
+</tr>
+<tr>
+<td>First-time setup fails with "not reachable"</td>
+<td>The exchange blocks your network or country. Try another network.</td>
+</tr>
+<tr>
+<td>Status says "catching up"</td>
+<td>It's filling in bars missed while it was closed; give it a minute</td>
+</tr>
+<tr>
+<td>Everything says PASS</td>
+<td>Normal: no trade clears the costs right now. Check the Decisions tab for the reasons.</td>
+</tr>
+<tr>
+<td>No ◆ on a market</td>
+<td>The model hasn't proven skill there yet; it won't trade it until it does</td>
+</tr>
+<tr>
+<td>The live terminal link doesn't open</td>
+<td>The host machine is off. Use the desktop app, or try again later.</td>
+</tr>
+<tr>
+<td>Buttons are greyed out</td>
+<td>You're a guest on the public version; settings and trading are admin-only</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="part-2-reference">Part 2: reference</h1>
 <h2 id="how-it-works">How it works</h2>
 <div class="gtw"><table class="gt">
 <thead>

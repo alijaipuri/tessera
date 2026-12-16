@@ -8,13 +8,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 md = open(os.path.join(ROOT, "GUIDE.md"), encoding="utf-8").read()
 md = md.replace("(README.md#download)", "(index.html#download)").replace("(README.md)", "(https://github.com/alijaipuri/tessera#readme)")
 body = markdown.markdown(md, extensions=["tables", "toc"])
+body = body.replace("\\|", "|")   # escaped pipes inside table code cells
 body = re.sub(r"<table>", '<div class="gtw"><table class="gt">', body).replace("</table>", "</table></div>")
 page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tessera guide · what everything does</title>
+<title>Tessera guidebook · how to use it</title>
 <meta name="description" content="How Tessera works, what each screen shows and what every button does.">
 <meta name="theme-color" content="#090d15">
 <link rel="icon" href="icon.svg" type="image/svg+xml">

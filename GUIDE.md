@@ -1,12 +1,147 @@
-# Tessera guide: what everything does
+# Tessera guidebook
 
-A plain-language map of the whole project: how it works, every screen, every panel and every button.
-If you are viewing the public web version you are a **guest**: you can look at everything, but buttons that
-change settings or trading are disabled.
+**Part 1** shows you how to use Tessera, step by step. **Part 2** is the reference: every screen, panel and button.
+If you are on the public web version you are a **guest**: you can look at everything, but buttons that change
+settings or trading are disabled.
 
-**Contents:** [How it works](#how-it-works) · [Six questions](#the-six-questions) · [Four models](#the-four-models) ·
+**Part 1, how to use it:** [Get Tessera](#1-get-tessera) · [First launch](#2-first-launch) · [Read the Markets screen](#3-read-the-markets-screen-in-60-seconds) ·
+[Is the model any good?](#4-check-whether-the-model-is-any-good) · [Follow the paper trades](#5-follow-the-paper-trades) ·
+[Ask about any market](#6-ask-about-any-market) · [Options questions](#7-ask-the-options-market-a-question) ·
+[Backtest an idea](#8-backtest-your-own-idea) · [See how pros trade](#9-see-how-professional-desks-look-at-a-market) ·
+[Change the settings](#10-change-the-strategy-settings) · [Demo trading](#11-connect-a-practice-trading-account-optional) ·
+[Alerts](#12-get-alerts-on-your-phone) · [Share it](#13-share-it-with-others) · [Learn](#14-learn-the-ideas) · [Troubleshooting](#troubleshooting)
+
+**Part 2, reference:** [How it works](#how-it-works) · [Six questions](#the-six-questions) · [Four models](#the-four-models) ·
 [Top bar](#top-bar-every-screen) · [Screens](#the-screens) · [Command line](#command-line) ·
 [Dialogs](#settings-and-dialogs) · [Accounts](#accounts) · [Safety](#safety) · [Other apps](#the-other-apps) · [Words](#words-you-will-see)
+
+# Part 1: how to use Tessera
+
+### 1. Get Tessera
+
+| You want | Do this |
+|---|---|
+| To just look | Open the website, <https://alijaipuri.github.io/tessera/>, and click **● Live terminal** in the top menu. Nothing to install; read-only. |
+| The full app on a Mac | Open Terminal and paste `curl -fsSL https://alijaipuri.github.io/tessera/install.sh \| bash`. It installs to Applications and opens. |
+| The full app on Windows | Open PowerShell and paste `irm https://alijaipuri.github.io/tessera/install.ps1 \| iex` |
+| It on your phone | Android: download **Tessera-android.apk** from the website and allow the install. iPhone: open the website's phone app in Safari, then Share › **Add to Home Screen**. |
+
+### 2. First launch
+
+1. Open Tessera. The first time, it shows **Preparing Tessera for first use**.
+2. It downloads 21 days of 5-minute prices for 12 markets, then trains and tests its four models. This takes about 10 minutes, once.
+3. When the bar reaches **Ready**, the terminal opens on the **Markets** screen and the status in the top-left says **LIVE · paper**: live prices, pretend money.
+4. Leave it running. Every 5 minutes a new bar closes and the models make fresh forecasts; it gets more interesting over the first hours.
+
+### 3. Read the Markets screen in 60 seconds
+
+1. **Pick a market** in the watchlist on the left (BTC is selected first). A ◆ means the model has proven itself on that market and may trade it.
+2. **Look at the chart.** Switch candle size with **1m 5m 15m 1h 4h**. Green ▲ and red ▼ marks are the model's longs and shorts; dashed lines are the stop and target it is pricing.
+3. **Read the Model signal** (top right):
+    * **Direction P(up, 1h)**: the chance the price is higher in an hour. 50% = no idea; the blue bar against the base rate shows whether it leans.
+    * **EV long / EV short**: the expected result of a trade after fees, in R (1R = the amount risked). It needs to beat the threshold (e.g. 0.10R) to trade.
+    * **PASS / TRADE** with the reason, e.g. "EV −0.20R < 0.10R" means the trade isn't worth its costs, so it passes.
+4. **Check the Paper account** under it: equity, return and win rate of the pretend $10,000.
+5. **Scroll the Decisions tab** under the chart to see what the model decided for every market this bar, and why.
+
+> Most of the time the answer is PASS. That's the point: Tessera only trades when the numbers clear the costs.
+
+### 4. Check whether the model is any good
+
+1. Open **Evaluation (F2)**. Pick a question (start with **Long bracket**) and a model (start with **EVO**).
+2. **Reliability**: the dots should sit near the diagonal. When it says 30%, it should happen about 30% of the time.
+3. **Log-loss reduction vs climatology**: above zero means it beats simply guessing the usual rate.
+4. **EV ranking**: the bars should rise from left to right. Forecasts it rated better really did better.
+5. Open **Validation (F3)**: **Per-symbol skill** shows each market's skill with a 90% confidence range. Only markets whose whole range is above zero get a ◆.
+6. Watch **Page-Hinkley drift**. If the line crosses its limit, the model has started doing worse on that market, and trading there pauses.
+
+### 5. Follow the paper trades
+
+1. Open **Trades (F4)**.
+2. **Equity curve**: the pretend account over time. **R multiples**: each trade's result in units of risk.
+3. **Trade log**: every trade with entry, exit, why it closed (target, stop or time) and P&L.
+4. **Missed entries**: trades it wanted but skipped (price moved too far, risk limit). It's honest about what it couldn't get.
+5. **Portfolio risk**: how correlated the open trades are and the value at risk, so you can see it isn't secretly making one big bet.
+
+### 6. Ask about any market
+
+1. Press **/** and type `ask SOL` (or any coin), then Enter.
+2. You get an instant forecast with consistency probes. Click **Open chart** to jump to that market.
+3. `sym ETH` opens a market on the Markets screen directly.
+
+### 7. Ask the options market a question
+
+1. Open **Options (F12)**. Choose **BTC** or **ETH** and an expiry date.
+2. Under **Market-implied distribution**, type a price into **Price at expiry above** and click **Ask**. You get the chance the options market assigns to it ending above that price.
+3. Read the top cards: **implied vs realised** volatility (are options cheap or dear?), **risk reversal** (negative = people pay for crash protection) and **implied move** (the ± range priced in).
+
+> This is what traders pay for protection, not a prediction.
+
+### 8. Backtest your own idea
+
+1. Open **Lab (F10)**.
+2. Fill in **Symbol** (e.g. SOLUSDT), **Bars** (e.g. 1h), **Days** (e.g. 365) and a **Strategy** family, or choose **my signal (CSV)** and paste your own `timestamp,position` lines.
+3. Click **Run**. It charges fees, half-spread and funding.
+4. Read it like a risk committee:
+    * **Deflated Sharpe / PSR**: is the best result still significant after counting how many settings were tried?
+    * **PBO**: the chance the winner only won by luck. Lower is better; above 50% is a red flag.
+    * **Cost sensitivity**: does the edge survive higher costs?
+    * **Walk-forward**: settings chosen on the past and tested on the future. This is the honest number.
+    * **Capacity**: how much money it could trade before its own trading eats the edge.
+
+### 9. See how professional desks look at a market
+
+* **Micro (F7)**: choose a coin and watch five exchanges at once. See who moves first (lead-lag), buying vs selling pressure, and big "walls" in the order book.
+* **Alpha (F8)**: a 100-millisecond prediction model and a simulated market maker quoting against the real order book.
+* **Execution (F9)**: under **Smart order router**, enter a coin, side and size, then **Route** to see the cheapest way to fill across venues. Under **Almgren–Chriss**, **Solve** gives the best schedule for a large order. **Check** in the risk gateway shows which of the 10 safety checks an order would fail.
+
+### 10. Change the strategy settings
+
+*(On your own copy: the desktop app or your own server. Guests can't.)*
+
+1. Press **/**, type `config` and press Enter.
+2. Change, for example, **Min EV (R)** (higher = pickier), **Risk per trade**, **Max positions** or **Daily loss limit**.
+3. Give it a **New run label** so results from different settings stay separate, then click **Apply**.
+4. Pick which model drives decisions with the **LOGIT / GBM / ENS / EVO** buttons (or `primary evo`). Switch **Explore** on only to collect data; it is not an edge.
+5. To change which markets it trades: `universe`, pick 3 to 30, then **Rebuild with selection**.
+
+### 11. Connect a practice trading account (optional)
+
+1. Create a free **Bybit Demo Trading** or **Testnet** account and make an API key there.
+2. In Tessera open **Execution (F9)** › **Venue keys…** (or `keys`), paste the key and secret, and **Save**. They stay on your computer only.
+3. Click **Test connection**.
+4. **AUTO-TRADE** sends the model's trades to that practice account. It's off by default, and Tessera can never reach a real-money account.
+5. The **KILL** button (top bar) stops all new trades instantly.
+
+### 12. Get alerts on your phone
+
+1. Press **/**, type `notify` and press Enter.
+2. Paste a Telegram bot token and chat ID, or a Discord/Slack webhook, and **Save**.
+3. **Send test** to check. You'll be told about trades, validation changes, drift alarms and model promotions.
+
+### 13. Share it with others
+
+* Send the website link, <https://alijaipuri.github.io/tessera/>. Its **● Live terminal** button always points to the current live version.
+* For a team on your own server: create an admin account, then make **invite codes** from the user menu. Members get the research tools; only admins can trade or change settings.
+
+### 14. Learn the ideas
+
+Open **Academy**: 14 short lessons (calibration, walk-forward testing, microstructure, options and more). Each has an **Open →** button that takes you to the live screen it explains.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Mac says the app "can't be opened" | Install with the one-line command in step 1 instead of the .dmg. Or right-click the app › **Open** › **Open**. |
+| Windows SmartScreen warning | Click **More info** › **Run anyway**, or use the PowerShell one-liner |
+| First-time setup fails with "not reachable" | The exchange blocks your network or country. Try another network. |
+| Status says "catching up" | It's filling in bars missed while it was closed; give it a minute |
+| Everything says PASS | Normal: no trade clears the costs right now. Check the Decisions tab for the reasons. |
+| No ◆ on a market | The model hasn't proven skill there yet; it won't trade it until it does |
+| The live terminal link doesn't open | The host machine is off. Use the desktop app, or try again later. |
+| Buttons are greyed out | You're a guest on the public version; settings and trading are admin-only |
+
+# Part 2: reference
 
 ## How it works
 
