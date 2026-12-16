@@ -1,0 +1,30 @@
+# Tessera public web demo on a single Linux server (e.g. Oracle Cloud Always Free).
+# Caddy terminates HTTPS (automatic Let's Encrypt certificate for $TESSERA_DOMAIN) and proxies to Tessera.
+# Tessera: read-only for visitors, paper trading only. Data lives in the tessera-data volume.
+services:
+  tessera:
+    build:
+      context: ../..
+      dockerfile: deploy/hf-space/Dockerfile
+    restart: unless-stopped
+    environment:
+      TESSERA_VENUE: ${TESSERA_VENUE:-okx}
+      TESSERA_AUTH: "on"
+      TESSERA_PUBLIC: "1"
+      TESSERA_AUTOSETUP: "1"
+    volumes:
+      - tessera-data:/home/user/app/data
+    expose: ["7860"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      TESSERA_DOMAIN: ${TESSERA_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [tessera]
+volumes:
+  tessera-data:
+  caddy-data:

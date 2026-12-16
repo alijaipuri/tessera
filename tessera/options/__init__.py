@@ -224,15 +224,15 @@ def chain(coin="BTC"):
 def realized(coin="BTC"):
     """Close-to-close realized vol (annualised) from hourly perp candles."""
     try:
-        r = _get("https://api.bybit.com/v5/market/kline", {"category": "linear", "symbol": coin + "USDT", "interval": "60", "limit": 721}, timeout=10)
-        c = np.array([float(x[4]) for x in r["result"]["list"]][::-1])
+        from ..harness import data as D
+        c = D.klines(coin + "USDT", "60", 721)[:, 4]
     except Exception:  # noqa: BLE001
         return None
     if len(c) < 200:
         return None
     lr = np.diff(np.log(c))
     rv = lambda n: float(np.std(lr[-n:], ddof=1) * math.sqrt(24 * 365))
-    return {"rv_1d": rv(24), "rv_7d": rv(24 * 7), "rv_30d": rv(min(len(lr), 24 * 30)), "source": "Bybit 1h perp candles"}
+    return {"rv_1d": rv(24), "rv_7d": rv(24 * 7), "rv_30d": rv(min(len(lr), 24 * 30)), "source": f"{D.NAME} 1h perp candles"}
 
 
 # ================================================================== surface

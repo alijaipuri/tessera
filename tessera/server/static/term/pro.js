@@ -190,7 +190,7 @@ SCREENS.lab = async function () {
   const el = $("scr-lab"); let fams = P.fams;
   if (!fams) try { fams = P.fams = await apx("lab/families"); } catch (e) { el.innerHTML = `<div class="banner">${e.message}</div>`; return; }
   const f = P.labForm, r = P.lab;
-  el.innerHTML = `<div class="bar"><h1>Strategy lab</h1><span class="dim">real Bybit history · costs + funding · overfitting statistics</span></div>
+  el.innerHTML = `<div class="bar"><h1>Strategy lab</h1><span class="dim">real ${window.DATA_VENUE || "Bybit"} history · costs + funding · overfitting statistics</span></div>
     <p class="lead">Test a trading idea the way a risk committee would. Pick a strategy family (every parameter combination counts as a <b>trial</b>) or upload your own position series. The lab charges fees, half-spread and funding, then asks the questions that kill most backtests: is the best Sharpe still significant after correcting for the number of trials (<b>Deflated Sharpe</b>)? Does the in-sample winner hold up out of sample (<b>PBO</b> via combinatorially-symmetric cross-validation)? Does it survive <b>walk-forward</b> selection, higher costs, and real market <b>capacity</b>?</p>
     <div class="card"><div class="form">
       <label>Symbol<input id="lbS" value="${f.symbol}" size="11"></label>
@@ -332,7 +332,7 @@ function configDialog() {
 async function universeDialog() {
   const u = await apx("universe");
   const act = new Set(u.active);
-  dialog(`<h2>Universe</h2><p class="dim" style="margin:0">Top 100 Bybit USDT perpetuals by 24h turnover. Pick 3–30 symbols; Tessera downloads 35 days of history, rebuilds the walk-forward in the background, and swaps the live engine over when it's done.</p>
+  dialog(`<h2>Universe</h2><p class="dim" style="margin:0">Top 100 ${window.DATA_VENUE || "Bybit"} USDT perpetuals by 24h turnover. Pick 3–30 symbols; Tessera downloads 35 days of history, rebuilds the walk-forward in the background, and swaps the live engine over when it's done.</p>
     ${u.rebuild.running || u.rebuild.message ? `<div class="banner" style="margin-top:8px">Rebuild: ${u.rebuild.message} ${u.rebuild.running ? "(" + pct(u.rebuild.progress, 0) + ")" : ""}</div>` : ""}
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;margin:12px 0;max-height:46vh;overflow:auto">${u.candidates.map((c) => `<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" value="${c.symbol}" ${act.has(c.symbol) ? "checked" : ""}> ${short(c.symbol)} <span class="dim" style="font-size:10px">$${fmtBig(c.turnover24)}</span></label>`).join("")}</div>
     <div class="foot"><button class="btn ghost" id="unX">Cancel</button><button class="btn" id="unG" ${u.rebuild.running ? "disabled" : ""}>Rebuild with selection</button></div>`, () => {

@@ -1,6 +1,8 @@
 """
 Bybit public market data (no API key, read-only) + an on-disk kline cache.
 
+TESSERA_VENUE=okx swaps in OKX's public data with the same shapes (see okx.py): Bybit blocks US servers.
+
 Only public endpoints are used. The harness never sends an order to any venue:
 execution is simulated by the paper broker in `broker.py`.
 """
@@ -15,6 +17,8 @@ import urllib.request
 import numpy as np
 
 BASE = "https://api.bybit.com"
+VENUE = os.environ.get("TESSERA_VENUE", "bybit").lower()
+NAME = "Bybit"
 UA = "tessera-harness/0.2"
 BAR_MS = {"1": 60_000, "5": 300_000, "15": 900_000, "60": 3_600_000, "240": 14_400_000, "D": 86_400_000}
 
@@ -159,6 +163,26 @@ def align(panel: dict) -> tuple[np.ndarray, dict]:
     return common, out
 
 
+FUNDING_PAGE = 200
+
+
+def funding_page(symbol: str, end: int | None) -> list:
+    """One page of settled funding [(ts, rate)]; end = only at or before this time."""
+    p = {"category": "linear", "symbol": symbol, "limit": FUNDING_PAGE}
+    if end:
+        p["endTime"] = end
+    lst = _get("/v5/market/funding/history", p)["list"]
+    return [(float(x["fundingRateTimestamp"]), float(x["fundingRate"])) for x in lst]
+
+
+def instruments_info(symbols) -> dict:
+    """symbol -> {tick, step, min_qty}: price tick, quantity step and minimum quantity (base units)."""
+    rows = _get("/v5/market/instruments-info", {"category": "linear", "limit": 1000})["list"]
+    return {r["symbol"]: {"tick": float(r["priceFilter"]["tickSize"]), "step": float(r["lotSizeFilter"]["qtyStep"]),
+                          "min_qty": float(r["lotSizeFilter"]["minOrderQty"])}
+            for r in rows if symbols is None or r["symbol"] in symbols}
+
+
 def funding_history(symbol: str, start_ms: int, cache_dir: str = "data/funding") -> np.ndarray:
     """Settled funding rates [ts, rate] ascending since start_ms (cached, topped up)."""
     os.makedirs(cache_dir, exist_ok=True)
@@ -167,19 +191,15 @@ def funding_history(symbol: str, start_ms: int, cache_dir: str = "data/funding")
     rows = []
     end = None
     while True:
-        p = {"category": "linear", "symbol": symbol, "limit": 200}
-        if end:
-            p["endTime"] = end
         try:
-            lst = _get("/v5/market/funding/history", p)["list"]
-        except BybitError:
+            chunk = funding_page(symbol, end)
+        except RuntimeError:
             break
-        if not lst:
+        if not chunk:
             break
-        chunk = [(float(x["fundingRateTimestamp"]), float(x["fundingRate"])) for x in lst]
         rows += chunk
         oldest = min(c[0] for c in chunk)
-        if oldest <= start_ms or (len(have) and oldest <= have[-1, 0]) or len(lst) < 200:
+        if oldest <= start_ms or (len(have) and oldest <= have[-1, 0]) or len(chunk) < FUNDING_PAGE:
             break
         end = int(oldest) - 1
     new = np.array(sorted(set(rows)), dtype=float) if rows else np.zeros((0, 2))
@@ -221,3 +241,12 @@ def universe_scan(limit: int = 100) -> list:
             continue
     rows.sort(key=lambda r: -r["turnover24"])
     return rows[:limit]
+
+
+if VENUE == "okx":                                   # same function names and shapes, OKX underneath
+    from . import okx as _okx
+    NAME = _okx.NAME
+    FUNDING_PAGE = 100
+    klines, tickers, orderbook, recent_trades = _okx.klines, _okx.tickers, _okx.orderbook, _okx.recent_trades
+    funding_page, instruments_info = _okx.funding_page, _okx.instruments_info
+    ratio_history, oi_history, universe_scan = _okx.ratio_history, _okx.oi_history, _okx.universe_scan

@@ -16,7 +16,7 @@
     const k = order[s.phase] ?? -1, idle = !s.running && !s.done && !s.error;
     el.innerHTML = `<div class="fcard">${MARK}<div class="gwm">TESSERA</div>
       <h1>${s.error ? "Setup couldn't finish" : idle ? "Welcome to Tessera" : "Preparing Tessera for first use"}</h1>
-      <p class="lead">${idle ? `Before it can forecast, Tessera downloads the last ${s.days} days of 5-minute bars for ${s.symbols} markets from Bybit's public API, then trains and scores its four models walk-forward, exactly as it will run live. This happens once and takes about 5–10 minutes.`
+      <p class="lead">${idle ? `Before it can forecast, Tessera downloads the last ${s.days} days of 5-minute bars for ${s.symbols} markets from ${window.DATA_VENUE || "Bybit"}'s public API, then trains and scores its four models walk-forward, exactly as it will run live. This happens once and takes about 5–10 minutes.`
         : s.error ? "" : `Downloading ${s.days} days of history for ${s.symbols} markets and training the four models walk-forward. This happens once.`}</p>
       ${idle ? "" : `<div class="fsteps">${steps.map(([id, l], i) => `<div class="${i < k ? "ok" : i === k && !s.error ? "on" : ""}"><i></i>${l}</div>`).join("")}</div>
       <div class="fbar"><b style="width:${(s.pct * 100).toFixed(1)}%"></b></div>

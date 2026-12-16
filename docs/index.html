@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#090d15">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=7">
 </head>
 <body>
 
@@ -192,6 +192,12 @@
       <p>The full terminal for macOS and Windows, and a companion app for your phone. On a computer, Tessera installs, opens, and on first launch downloads three weeks of market history and trains its models while you watch.</p>
     </div>
 
+    <div class="liveterm" id="liveTerm">
+      <div><h4>Use the full terminal in your browser <span class="tag" id="ltTag">checking…</span></h4>
+        <p id="ltSub">The complete terminal, live: every screen, the self-improving models and the paper-trading forward test. Read-only for visitors; nothing to install.</p></div>
+      <a class="ltbtn" id="ltBtn" href="#" target="_blank" rel="noopener" hidden>Open the live terminal</a>
+    </div>
+
     <div class="oneline">
       <div class="ol-h"><h4>Install in one line <span class="tag">recommended</span></h4><p>Installs the latest release straight from GitHub after checking its checksum, so macOS and Windows open it without the "can't be checked" warning. Paste into Terminal (Mac) or PowerShell (Windows).</p></div>
       <div class="ol-cmd" data-os="mac"><span>macOS</span><code>curl -fsSL https://alijaipuri.github.io/tessera/install.sh | bash</code><button class="copy">Copy</button></div>
@@ -266,6 +272,6 @@ docker compose run --rm tessera \
 
 <div class="tip" id="tip"></div>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
-<script src="site.js?v=6"></script>
+<script src="site.js?v=7"></script>
 </body>
 </html>

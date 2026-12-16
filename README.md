@@ -8,6 +8,7 @@ It forecasts, validates, executes and self-improves, and shows every number it r
 <p align="center">
   <a href="https://alijaipuri.github.io/tessera/?v=6"><b>Website &amp; live demo</b></a> ·
   <a href="https://alijaipuri.github.io/tessera/?v=6#watch">Watch it run (2½ min video)</a> ·
+  <a href="https://alijaipuri.github.io/tessera/?v=7#download"><b>Full terminal in your browser</b></a> ·
   <a href="#download"><b>Download the app</b></a> ·
   <a href="https://alijaipuri.github.io/tessera/app/">Phone app</a> ·
   <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
@@ -63,6 +64,7 @@ Your models, settings, keys and trades stay in a private folder in your account 
 | | How | What you get |
 |---|---|---|
 | **Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/?v=6#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
+| **Full terminal in the browser** | Open it from **[the website](https://alijaipuri.github.io/tessera/?v=7#download)** (the hosted link changes when the host restarts; the website always shows the current one, and says when it's offline) | Every screen of the real terminal running live: self-improving models, paper forward test, options desk. Read-only for visitors. Hosted from the developer's machine, so it isn't always on. |
 | **Desktop app** | [Download](#download) for macOS or Windows | The full terminal in its own window, with your data kept on your computer. |
 | **Phone app** | [Android APK](#download) · [iPhone (Safari › Add to Home Screen)](https://alijaipuri.github.io/tessera/app/) | Live markets, the options volatility desk and the verified track record. Read-only: it places no orders. |
 | **Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/?v=6)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
@@ -424,6 +426,7 @@ Put HTTPS in front of it (Caddy or nginx) before exposing it beyond your machine
 * The C++ median is at the clock-resolution floor (~42 ns on Apple silicon); throughput is the more reliable number.
 * **Options desk:** Black-76 with zero rates (true for these coin-settled venues, approximate otherwise). The risk-neutral density includes the risk premium traders pay, so it is not a forecast. Dealer gamma assumes dealers are long calls and short puts; the real split is not public. Quotes are 20-second snapshots, not a streaming book.
 * **Risk gateway:** it sits in front of the harness's own orders. Orders typed directly on the exchange's website don't pass through it.
+* **Hosted terminal:** the browser version runs on the developer's own machine through a Cloudflare tunnel, so it is only up while that machine is on, and its address changes on restart (the website tracks it in `docs/live.json`). `deploy/` has ready-made Docker setups for a real server, including an OKX data mode (`TESSERA_VENUE=okx`) for US hosts, where Bybit is blocked.
 * **Apps:** the desktop builds are ad-hoc signed, not notarized (that needs a paid Apple Developer ID), so a browser download warns once; the one-line installer doesn't. The iPhone app installs from Safari or by sideloading, because publishing to the App Store also needs a paid Apple account. The phone app is read-only.
 
 **HFT Lab**

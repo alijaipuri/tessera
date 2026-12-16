@@ -15,11 +15,9 @@ size, realised volatility, lead-lag cross-correlation and venue basis.
 from __future__ import annotations
 
 import heapq
-import json
 import math
 import threading
 import time
-import urllib.request
 from collections import deque
 
 import numpy as np
@@ -38,16 +36,11 @@ TAKER_BPS = {"bybit": 5.5, "binance": 5.0, "binance_spot": 10.0, "okx": 5.0, "co
 
 
 def _ticks():
-    out = {}
     try:
-        req = urllib.request.Request("https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000",
-                                     headers={"User-Agent": "tessera/0.3"})
-        with urllib.request.urlopen(req, timeout=8) as r:
-            for it in json.loads(r.read())["result"]["list"]:
-                out[it["symbol"]] = float(it["priceFilter"]["tickSize"])
+        from ..harness import data as D
+        return {k: v["tick"] for k, v in D.instruments_info(None).items()}
     except Exception:  # noqa: BLE001 - fall back to defaults
-        pass
-    return out
+        return {}
 
 
 class CoinState:

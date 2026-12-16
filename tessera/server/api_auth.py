@@ -154,7 +154,8 @@ def _set_cookie(resp: JSONResponse, req: Request, tok: str | None):
 @router.get("/me")
 def me(req: Request):
     u = _user(req)
-    return {"user": u, "mode": A.mode(), "public": A.public(), "setup": A.n_users() == 0}
+    from ..harness import data as D
+    return {"user": u, "mode": A.mode(), "public": A.public(), "setup": A.n_users() == 0, "data_venue": D.NAME}
 
 
 @router.post("/login")

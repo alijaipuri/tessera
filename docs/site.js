@@ -241,3 +241,17 @@ document.querySelectorAll(".copy").forEach((b) => (b.onclick = async () => {
   setInterval(pollQuotes, 5000); setInterval(refreshLast, 15000);
   addEventListener("resize", () => { if (SNAP) { drawEquity(); drawRel(document.querySelector("#rQ .on")?.dataset.q || "long"); } });
 })();
+
+// Hosted live terminal: the link lives in live.json (it changes when the host restarts); show it only when it answers.
+(async () => {
+  const tag = document.getElementById("ltTag"), btn = document.getElementById("ltBtn"), sub = document.getElementById("ltSub");
+  if (!tag) return;
+  const off = (why) => { tag.textContent = "offline right now"; sub.textContent = why + " Download the app below for the same terminal on your own computer."; };
+  try {
+    const cfg = await (await fetch("live.json?" + Date.now(), { cache: "no-store" })).json();
+    if (!cfg.url) return off("The hosted terminal isn't running at the moment.");
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    await fetch(cfg.url.replace(/\/$/, "") + "/api/auth/me", { mode: "no-cors", signal: ctl.signal, cache: "no-store" });
+    btn.href = cfg.url; btn.hidden = false; tag.textContent = "live"; tag.classList.add("on");
+  } catch (_) { off("The hosted terminal runs on the developer's machine and isn't reachable right now."); }
+})();

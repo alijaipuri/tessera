@@ -15,8 +15,6 @@ from __future__ import annotations
 import threading
 import time
 import traceback
-import urllib.request
-import json
 
 import numpy as np
 
@@ -27,18 +25,10 @@ BAR_MS = 300_000
 
 
 def instruments(symbols) -> dict:
-    out = {}
     try:
-        req = urllib.request.Request("https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000",
-                                     headers={"User-Agent": "tessera"})
-        rows = json.loads(urllib.request.urlopen(req, timeout=10).read())["result"]["list"]
-        for r in rows:
-            if r["symbol"] in symbols:
-                out[r["symbol"]] = {"tick": float(r["priceFilter"]["tickSize"]), "step": float(r["lotSizeFilter"]["qtyStep"]),
-                                    "min_qty": float(r["lotSizeFilter"]["minOrderQty"])}
+        return D.instruments_info(set(symbols))
     except Exception:  # noqa: BLE001
-        pass
-    return out
+        return {}
 
 
 def book_walk(symbol: str, usd: float) -> dict:
@@ -167,7 +157,7 @@ class LiveEngine:
         with self.lock:
             self.h.executor = self.executor
             self.h.gate = self.gate
-        self._log("info", "Live forward test started: Bybit public data, "
+        self._log("info", f"Live forward test started: {D.NAME} public data, "
                           + ("paper execution" if not (self.executor and self.executor.auto) else "venue execution"))
 
     def _poll(self) -> None:

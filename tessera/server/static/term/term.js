@@ -84,7 +84,7 @@ function renderInst() {
   const t = S.quotes[S.sym]; if (!t) return;
   $("iLogo").outerHTML = `<span class="logo" id="iLogo">${short(S.sym).slice(0, 4)}</span>`;
   $("iSym").textContent = short(S.sym) + " / USDT";
-  $("iSub").textContent = `${(S.state?.classes?.[S.sym] || "crypto")} · perpetual · Bybit`;
+  $("iSub").textContent = `${(S.state?.classes?.[S.sym] || "crypto")} · perpetual · ${window.DATA_VENUE || "Bybit"}`;
   $("iLast").textContent = fmtPx(t.last); $("iLast").className = "big " + (t.chg24 >= 0 ? "up" : "down");
   const abs = t.last - t.last / (1 + t.chg24);
   $("iChg").innerHTML = `<span class="${t.chg24 >= 0 ? "up" : "down"}">${t.chg24 >= 0 ? "+" : "−"}${fmtPx(Math.abs(abs))} (${(t.chg24 * 100).toFixed(2)}%)</span>`;
@@ -148,7 +148,7 @@ async function loadChart() {
     const last = bars[bars.length - 1]?.[4] || 1, prec = last >= 1000 ? 2 : last >= 10 ? 3 : last >= 1 ? 4 : last >= 0.01 ? 5 : 7;
     candles.applyOptions({ priceFormat: { type: "price", precision: prec, minMove: Math.pow(10, -prec) } });
     paintSeries(true); loadMarkers();
-    $("barInfo").textContent = `${bars.length} bars · Bybit ${TF.find((x) => x[0] === tf)[1]}`;
+    $("barInfo").textContent = `${bars.length} bars · ${window.DATA_VENUE || "Bybit"} ${TF.find((x) => x[0] === tf)[1]}`;
   } catch (e) { console.error(e); }
 }
 function paintSeries(fit) {
@@ -431,7 +431,7 @@ async function renderTrades() {
   const el = $("scr-trades"); if (!S.state?.ready) { el.innerHTML = notReady(); return; }
   let d; try { d = await api("trades"); } catch (e) { el.innerHTML = `<div class="banner">${e.message}</div>`; return; }
   const s = d.stats, ex = Object.entries(s.exit_reasons || {});
-  el.innerHTML = `<div class="bar"><h1>Trades</h1><span class="pill">paper · Bybit live data</span></div>
+  el.innerHTML = `<div class="bar"><h1>Trades</h1><span class="pill">paper · ${window.DATA_VENUE || "Bybit"} live data</span></div>
     <p class="lead">Every paper trade: IOC-style entry with slippage, bracket anchored to the fill (stop = 1σ of the 1-hour GARCH forecast, target = ${S.eval?.logit?.rr || 1.5}× stop), 1-hour time stop, taker fees on entries/stops, maker fee on targets. Strict trades need every gate; explore trades (if enabled) are data collection at ¼ risk.</p>
     <div class="grid">
       ${kpi("c3", "Net P&L", `<span class="${s.net_pnl >= 0 ? "up" : "down"}">${usd(s.net_pnl)}</span>`, `${sgn(s.return_pct, 2)}% · fees ${usd(s.fees)}`)}

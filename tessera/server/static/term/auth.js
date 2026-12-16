@@ -113,6 +113,7 @@ async function auditDialog() {
 
 AUTH.ready = (async () => {
   try { AUTH.me = await (await fetch("/api/auth/me")).json(); } catch (_) { AUTH.me = { user: null }; }
+  window.DATA_VENUE = AUTH.me.data_venue || "Bybit";
   const u = AUTH.me.user, role = u ? u.role : AUTH.me.public ? "viewer" : null;
   document.documentElement.dataset.role = role || "none";
   if (!role) {

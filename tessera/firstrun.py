@@ -37,7 +37,10 @@ def backfill(days: float = DEFAULT_DAYS, symbols: list[str] | None = None, mode:
 
 
 def _friendly(e: Exception) -> str:
+    from .harness import data as D
     s = str(e)
+    if D.VENUE != "bybit" and any(k in s for k in ("403", "451", "country", "restricted")):
+        return f"{D.NAME}'s public market data isn't reachable from this network."
     if any(k in s for k in ("403", "CloudFront", "country", "region", "restricted")):
         return ("Bybit's public market data isn't reachable from this network. Bybit blocks some countries "
                 "(including the US); try another network or a VPN-free location where Bybit is available.")
@@ -48,11 +51,12 @@ def _friendly(e: Exception) -> str:
 
 def start(after=None, days: float = DEFAULT_DAYS) -> bool:
     """Run setup in a background thread (once). `after(harness)` runs when it finishes. False if already running."""
+    from .harness import data as D
     with _lock:
         if PROGRESS["running"]:
             return False
         PROGRESS.update(running=True, done=False, error=None, phase="download", pct=0.0,
-                        detail="Connecting to Bybit…", t0=time.time())
+                        detail=f"Connecting to {D.NAME}…", t0=time.time())
 
     def on_download(i, n, sym, bars, fund):
         PROGRESS.update(phase="download", pct=0.25 * i / n, detail=f"Downloaded {sym.replace('USDT', '')} ({i} of {n})")
