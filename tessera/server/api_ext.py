@@ -535,3 +535,75 @@ def risk(days: int = 7):
         "hist_worst_1h": float(hist.min()) if w.any() else 0.0,
         "avg_corr": float((corr.sum() - len(syms)) / max(1, len(syms) * (len(syms) - 1))),
     })
+
+
+# ------------------------------------------------------------------ options & volatility desk
+@router.get("/options")
+def options(coin: str = "BTC", exp: int = 0, level: float = 0.0):
+    """Live implied-vol surface (SVI per expiry), arbitrage checks, risk-neutral density and chain."""
+    from fastapi import HTTPException
+    from .. import options as O
+    coin = coin.upper() if coin.upper() in ("BTC", "ETH") else "BTC"
+    try:
+        rv = _cached(("rv", coin), 600, lambda: O.realized(coin))
+        surf = _cached(("opt", coin), 20, lambda: O.surface(coin, rv=rv))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(503, f"options data unavailable: {e}") from e
+    fitted = [s for s in surf["slices"] if "svi" in s]
+    if not fitted:
+        raise HTTPException(503, "no expiry had enough two-sided quotes to fit a smile")
+    sel = next((s for s in fitted if s["exp"] == exp), None) or next((s for s in fitted if s["days"] >= 7), fitted[-1])
+    sm = _cached(("smile", coin, sel["exp"], surf["t"]), 20, lambda: O.smile(surf, sel["exp"]))
+    lvl = level if level > 0 else round(sel["F"] * 1.1, -2)
+    out = {k: v for k, v in surf.items() if not k.startswith("_")}
+    out.update({"exp": sel["exp"], "smile": {k: v for k, v in sm.items() if not k.startswith("_")},
+                "level": lvl, "p_above": O.prob_above(sm, lvl), "p_below": 1 - (O.prob_above(sm, lvl) or 0),
+                "chain": O.chain_table(surf, sel["exp"])})
+    return JSONResponse(_clean(out))
+
+
+# ------------------------------------------------------------------ pre-trade risk gateway
+def _gate():
+    from fastapi import HTTPException
+    eng = STATE.get("engine")
+    if eng is None or not hasattr(eng, "gate"):
+        raise HTTPException(503, "the live engine is not running")
+    return eng
+
+
+@router.get("/gateway")
+def gateway_status():
+    eng = _gate()
+    return JSONResponse(_clean(eng.gate.status()))
+
+
+@router.post("/gateway")
+def gateway_limits(body: dict = Body(...)):
+    from fastapi import HTTPException
+    eng = _gate()
+    try:
+        eng.gate.update(body)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)) from e
+    with eng.lock:
+        eng.h.log("warn", "Risk gateway limits changed: " + ", ".join(f"{k}={v}" for k, v in body.items()), int(time.time() * 1000))
+    return JSONResponse(_clean(eng.gate.status()))
+
+
+@router.post("/gateway/test")
+def gateway_test(body: dict = Body(...)):
+    """Dry-run a hypothetical order through every check. Nothing is sent or counted."""
+    from fastapi import HTTPException
+    eng = _gate()
+    sym = str(body.get("symbol", "BTCUSDT")).upper()
+    side = 1 if float(body.get("side", 1)) > 0 else -1
+    usd = float(body.get("usd", 5_000))
+    off = float(body.get("offset_bps", 0))
+    with eng.lock:
+        q = eng.quotes.get(sym)
+        mid = (q["bid"] + q["ask"]) / 2 if q and q.get("bid") and q.get("ask") else None
+        if not mid:
+            raise HTTPException(400, f"no live quote for {sym}")
+        px = mid * (1 + side * off / 1e4)
+        return JSONResponse(_clean(eng.gate.check({"symbol": sym, "side": side, "qty": usd / px, "price": px},
+                                                  eng._gate_ctx(sym), dry_run=True)))

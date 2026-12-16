@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d15">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tessera">
+<meta name="description" content="Tessera on your phone: live markets, the options volatility desk and the model's verified track record.">
+<title>Tessera</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="8" y="8" width="7.2" height="7.2" fill="#b8975e"/><rect x="16.8" y="8" width="7.2" height="7.2" fill="none" stroke="#b8975e" stroke-width="1.3"/><rect x="8" y="16.8" width="7.2" height="7.2" fill="none" stroke="#b8975e" stroke-width="1.3"/><rect x="16.8" y="16.8" width="7.2" height="7.2" fill="none" stroke="#b8975e" stroke-width="1.3"/></g></svg><span>TESSERA</span></div>
+  <div class="status" id="status"><i></i><span>connecting…</span></div>
+</header>
+
+<main>
+  <section class="tab on" id="t-markets">
+    <h1>Markets</h1>
+    <p class="sub" id="mSub">Live prices · ◆ = the model has passed validation on this market</p>
+    <div class="list" id="mList"><div class="empty">Loading live prices…</div></div>
+  </section>
+
+  <section class="tab" id="t-detail">
+    <button class="back" id="dBack">‹ Markets</button>
+    <div class="dhead"><h1 id="dSym">—</h1><div><div class="px" id="dPx">—</div><div id="dChg" class="chg"></div></div></div>
+    <div class="seg" id="dTf"><button data-v="5" class="on">5m</button><button data-v="60">1h</button><button data-v="240">4h</button><button data-v="D">1D</button></div>
+    <div class="chart" id="dChart"></div>
+    <div class="kv" id="dStats"></div>
+    <div class="card" id="dModel"></div>
+  </section>
+
+  <section class="tab" id="t-options">
+    <h1>Options desk</h1>
+    <div class="row"><div class="seg" id="oCoin"><button data-v="BTC" class="on">BTC</button><button data-v="ETH">ETH</button></div><select id="oExp"></select></div>
+    <p class="sub" id="oSub">Pulling the option chain…</p>
+    <div class="kpis" id="oKpi"></div>
+    <div class="card"><h3>Volatility smile <span class="leg"><i class="dot" style="background:var(--text)"></i>mark <i class="bar" style="background:var(--blue)"></i>bid–ask</span></h3><canvas id="oSmile" height="220"></canvas><p class="note" id="oSmileNote"></p></div>
+    <div class="card"><h3>Chance the price ends above…</h3>
+      <div class="ask"><span>$</span><input id="oLvl" inputmode="decimal" autocomplete="off"><button id="oGo">Ask</button></div>
+      <div class="big" id="oProb">—</div><p class="note">Read off the option prices (risk-neutral), so it includes what traders pay for protection. It is not a forecast.</p></div>
+    <div class="card"><h3>Term structure · by expiry</h3><div class="tbl" id="oTerm"></div><p class="note">ATM = at-the-money implied vol. RR = 25-delta call vol − put vol (negative: crash protection costs more). Fly = wings over ATM.</p></div>
+  </section>
+
+  <section class="tab" id="t-record">
+    <h1>Track record</h1>
+    <p class="sub" id="rSub">Published from the live forward test</p>
+    <div class="kpis" id="rKpi"></div>
+    <div class="card"><h3>Paper account equity</h3><canvas id="rEq" height="190"></canvas></div>
+    <div class="card"><h3>Out-of-sample skill by market</h3><div id="rVal"></div><p class="note">Bar = skill over the base rate on independent windows; line = 90% bootstrap interval. ◆ validated = the whole interval is above zero.</p></div>
+    <div class="card"><h3>Self-improvement</h3><div id="rEvo"></div></div>
+    <div class="card"><h3>Tamper-evident ledger</h3><div id="rLedger"></div></div>
+  </section>
+
+  <section class="tab" id="t-more">
+    <h1>More</h1>
+    <div class="card"><h3>Your Tessera</h3><p class="note" style="margin-top:0">Running Tessera on a server or the desktop app on your LAN? Open its full terminal here.</p>
+      <div class="ask"><input id="srv" placeholder="https://tessera.example.com" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="srvGo">Open</button></div></div>
+    <div class="links">
+      <a href="https://alijaipuri.github.io/tessera/" target="_blank" rel="noopener"><b>Website</b><span>video walkthrough and live demo</span></a>
+      <a href="https://github.com/alijaipuri/tessera/releases/latest" target="_blank" rel="noopener"><b>Desktop app</b><span>macOS and Windows: the full engine with self-improving models</span></a>
+      <a href="https://github.com/alijaipuri/tessera" target="_blank" rel="noopener"><b>Source code</b><span>GitHub · MIT licence</span></a>
+    </div>
+    <div class="card"><h3>About</h3><p class="note" style="margin-top:0">Tessera is an open-source quant research terminal. This app shows public market data and the published results of the paper-trading forward test. It places no orders and is not investment advice. Market data: Bybit, Coinbase and Deribit public APIs.</p><p class="note" id="ver"></p></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-t="markets" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 3"/></svg>Markets</button>
+  <button data-t="options"><svg viewBox="0 0 24 24"><path d="M3 9c4 8 14 8 18 0"/><path d="M3 4v16h18"/></svg>Options</button>
+  <button data-t="record"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Record</button>
+  <button data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More</button>
+</nav>
+<div id="tip"></div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

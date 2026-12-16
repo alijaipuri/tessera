@@ -133,6 +133,17 @@ def selftest() -> int:
     assert json.load(urllib.request.urlopen(req, timeout=10))["user"] is None, "DNS-rebinding guard"
     from .native import lib
     lib()
+    # options desk maths (scipy bundled) and the risk gateway, offline
+    import numpy as np
+    from . import options as O
+    from .riskgate import Gateway
+    k = np.linspace(-0.5, 0.5, 21)
+    p, rmse = O.fit_svi(k, np.sqrt(O.svi_w([0.01, 0.08, -0.4, 0.02, 0.15], k) / 0.25), 0.25)
+    assert rmse is not None and rmse < 1e-2, rmse
+    assert b"Options" in get("").read() and b"opts.js" in get("").read()
+    g = Gateway(os.path.join(os.environ["TESSERA_HOME"], "gw-selftest.json"))
+    r = g.check({"symbol": "X", "side": 1, "qty": 1e6, "price": 1.0}, {"quote": {"bid": 1, "ask": 1}, "quote_age_s": 0, "equity": 1e4}, dry_run=True)
+    assert "fat finger" in r["failed"], r
     eng.stop()
     print(f"Tessera {__version__} selftest ok ({platform.system()} {platform.machine()})")
     return 0

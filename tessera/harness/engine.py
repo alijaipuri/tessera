@@ -526,6 +526,15 @@ class Harness:
             qty = cap / entry
             risk = qty * stop_dist
             sizing += f" · capped at ${cap:,.0f} notional"
+        gate = getattr(self, "gate", None)          # live only: the independent pre-trade risk gateway
+        if gate is not None:
+            rep = gate.check({"symbol": s, "side": side, "qty": qty, "price": entry, "t_ms": t_ms}, gate.context(s))
+            if not rep["ok"]:
+                why = ", ".join(rep["failed"])
+                self.log("warn", f"RISK GATEWAY REJECT {'LONG' if side > 0 else 'SHORT'} {s} ${qty * entry:,.0f}: {why}")
+                self.missed.append({"symbol": s, "side": side, "t": int(t_ms or self.ts[t]), "i": t, "price": entry,
+                                    "why": "risk gateway: " + why, "mode": mode})
+                return
         fees = (cfg.taker_fee if entry_mode == "taker" else cfg.maker_fee) * entry * qty
         self.cash -= fees
         rg = self.REG[s][t]
@@ -798,6 +807,7 @@ class Harness:
     def __getstate__(self):
         d = dict(self.__dict__)
         d["executor"] = None           # never pickle venue connections or keys
+        d.pop("gate", None)            # the gateway is attached by the live engine each run
         return d
 
 

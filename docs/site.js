@@ -195,7 +195,8 @@ const TOUR = [
   ["valid", "Validation", "A market is traded only when its skill interval clears zero. Skill by hour, session, regime and event, plus drift detection."],
   ["models", "Models", "The self-improvement loop: challengers in shadow, promotions only on corrected statistical wins, feature importance."],
   ["micro", "Microstructure", "Five exchanges streamed live: who moves first, consolidated best prices, the queue model and order-flow statistics."],
-  ["exec", "Execution", "Smart order routing across live order books, Almgren–Chriss schedules and a C++ order book benchmark."],
+  ["options", "Options desk", "A live volatility surface from 1,000+ Deribit options: an SVI smile per expiry, the 25-delta desk grid, term structure, static-arbitrage checks and the market-implied distribution."],
+  ["exec", "Execution", "The pre-trade risk gateway every order passes, smart order routing across live books, Almgren–Chriss schedules and a C++ order book benchmark."],
   ["lab", "Strategy lab", "Backtests judged like a risk committee would: deflated Sharpe, probability of overfitting, walk-forward and capacity."],
   ["arena", "Forecast arena", "The same scoring applied to weather services and prediction-market crowds."],
 ];
@@ -220,13 +221,18 @@ const CHAPTERS = [["Markets", 0.5], ["Ask any market", 24.7], ["Evaluation", 34.
 // ================================================================ download: highlight this computer's installer
 (async function pickInstaller() {
   const ua = navigator.userAgent, plat = navigator.userAgentData?.platform || navigator.platform || "";
-  let os = /Win/i.test(plat) || /Windows/i.test(ua) ? "win" : /Mac/i.test(plat) || /Mac OS X/i.test(ua) ? "mac" : null;
+  let os = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1) ? "ios"
+    : /Win/i.test(plat) || /Windows/i.test(ua) ? "win" : /Mac/i.test(plat) || /Mac OS X/i.test(ua) ? "mac" : null;
   if (os === "mac") {
     os = "mac-arm";                                       // Apple Silicon unless the browser says otherwise
     try { const h = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]); if (h?.architecture === "x86") os = "mac-intel"; } catch (_) { /* keep default */ }
   }
   document.querySelector(`.dlc[data-os="${os}"]`)?.classList.add("mine");
+  if (os === "win") document.querySelector(".oneline")?.classList.add("win-first");
 })();
+document.querySelectorAll(".copy").forEach((b) => (b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent.trim()); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1600); } catch (_) { /* select manually */ }
+}));
 
 // ================================================================ boot
 (async function boot() {

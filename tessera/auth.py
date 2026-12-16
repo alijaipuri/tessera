@@ -44,6 +44,8 @@ POLICY = [
     ("POST", "/api/x/exec/", "admin"),
     ("POST", "/api/x/alerts/", "admin"),
     ("POST", "/api/x/micro/shadow", "admin"),
+    ("POST", "/api/x/gateway/test", "member"),       # dry run: sends nothing
+    ("POST", "/api/x/gateway", "admin"),
     ("GET", "/api/x/exec", "member"),               # venue key status
     ("GET", "/api/x/audit", "admin"),
     ("GET", "/api/x/history", "member"),

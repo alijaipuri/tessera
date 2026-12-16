@@ -6,9 +6,10 @@
 It forecasts, validates, executes and self-improves, and shows every number it relies on.</p>
 
 <p align="center">
-  <a href="https://alijaipuri.github.io/tessera/?v=5"><b>Website &amp; live demo</b></a> ·
-  <a href="https://alijaipuri.github.io/tessera/?v=5#watch">Watch it run (2½ min video)</a> ·
+  <a href="https://alijaipuri.github.io/tessera/?v=6"><b>Website &amp; live demo</b></a> ·
+  <a href="https://alijaipuri.github.io/tessera/?v=6#watch">Watch it run (2½ min video)</a> ·
   <a href="#download"><b>Download the app</b></a> ·
+  <a href="https://alijaipuri.github.io/tessera/app/">Phone app</a> ·
   <a href="https://codespaces.new/alijaipuri/tessera?quickstart=1">Run it in your browser</a> ·
   <a href="#quickstart">Run it locally</a>
 </p>
@@ -20,21 +21,40 @@ It forecasts, validates, executes and self-improves, and shows every number it r
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-4f8be0" alt="Python 3.11 | 3.12">
 </p>
 
-<p align="center"><a href="https://alijaipuri.github.io/tessera/?v=5#watch"><img src="docs/img/video-preview.jpg" width="820" alt="Watch Tessera running: 2½ minute video walkthrough"></a><br><sub>Click to watch the full terminal running on live data, in chapters.</sub></p>
+<p align="center"><a href="https://alijaipuri.github.io/tessera/?v=6#watch"><img src="docs/img/video-preview.jpg" width="820" alt="Watch Tessera running: 2½ minute video walkthrough"></a><br><sub>Click to watch the full terminal running on live data, in chapters.</sub></p>
 
 ## Download
 
-The full terminal as a desktop app. No Python or terminal needed: install it, open it, and on first launch it downloads three weeks of history and trains its models (about 5–10 minutes, once).
+**Fastest, with no security prompt:** paste one line. It downloads the latest release from this repo, checks its SHA-256 against the release's checksums and installs it.
 
-| Platform | Installer |
-|---|---|
-| macOS · Apple Silicon (M1 and later) | [**Tessera-mac-arm64.dmg**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-mac-arm64.dmg) |
-| macOS · Intel | [**Tessera-mac-x64.dmg**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-mac-x64.dmg) |
-| Windows 10 / 11 (64-bit) | [**Tessera-win-x64.exe**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-win-x64.exe) |
+```bash
+# macOS (Terminal)
+curl -fsSL https://alijaipuri.github.io/tessera/install.sh | bash
+```
+```powershell
+# Windows (PowerShell)
+irm https://alijaipuri.github.io/tessera/install.ps1 | iex
+```
 
-**First launch:** the builds aren't code-signed yet, so your system asks once.
-- **macOS:** drag Tessera to Applications and open it, then go to **System Settings › Privacy & Security** and click **Open Anyway** (on macOS 14 and earlier, right-click › Open also works).
-- **Windows:** if SmartScreen appears, click **More info › Run anyway**. No administrator rights needed.
+Or download a file:
+
+| Platform | File | What it is |
+|---|---|---|
+| macOS · Apple Silicon (M1 and later) | [**Tessera-mac-arm64.dmg**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-mac-arm64.dmg) | the full terminal and engine |
+| macOS · Intel | [**Tessera-mac-x64.dmg**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-mac-x64.dmg) | the full terminal and engine |
+| Windows 10 / 11 (64-bit) | [**Tessera-win-x64.exe**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-win-x64.exe) | the full terminal and engine |
+| Android 7+ | [**Tessera-android.apk**](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-android.apk) | phone app: live markets, options desk, track record |
+| iPhone / iPad | [**Open in Safari**](https://alijaipuri.github.io/tessera/app/) › Share › *Add to Home Screen* | the same phone app, installed from the web |
+| iPhone (sideload) | [Tessera-ios-unsigned.ipa](https://github.com/alijaipuri/tessera/releases/latest/download/Tessera-ios-unsigned.ipa) | native iOS build for AltStore / Sideloadly (they sign it with your Apple ID) |
+
+On a computer, first launch downloads three weeks of history and trains the models (about 5–10 minutes, once).
+
+**"Tessera can't be opened because Apple cannot check it"?** The downloads aren't signed with a paid Apple Developer ID or Windows certificate yet, so files downloaded *in a browser* get a one-time warning. The one-line installer avoids it. If you already downloaded the `.dmg`:
+- **macOS 15+:** open Tessera once, then **System Settings › Privacy & Security › Open Anyway**. Or in Terminal: `xattr -dr com.apple.quarantine /Applications/Tessera.app`
+- **Windows:** on the SmartScreen dialog, click **More info › Run anyway**. No administrator rights needed.
+- **Android:** allow your browser to install apps when it asks (Settings › Apps › Special access › Install unknown apps).
+
+The build pipeline is ready for real signing: add an Apple Developer ID as repository secrets and every macOS build is signed and notarized automatically, with no warning at all (see [`.github/workflows/apps.yml`](.github/workflows/apps.yml)).
 
 Your models, settings, keys and trades stay in a private folder in your account (`~/Library/Application Support/Tessera` or `%APPDATA%\Tessera`), never inside the app. The engine only listens to this computer and stops when you close the window. All builds and checksums: [releases](https://github.com/alijaipuri/tessera/releases).
 
@@ -42,9 +62,10 @@ Your models, settings, keys and trades stay in a private folder in your account 
 
 | | How | What you get |
 |---|---|---|
-| **Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/?v=5#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
+| **Watch it** | [Video walkthrough](https://alijaipuri.github.io/tessera/?v=6#watch) | 2½ minutes of the full terminal running on live data, in chapters. |
 | **Desktop app** | [Download](#download) for macOS or Windows | The full terminal in its own window, with your data kept on your computer. |
-| **Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/?v=5)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
+| **Phone app** | [Android APK](#download) · [iPhone (Safari › Add to Home Screen)](https://alijaipuri.github.io/tessera/app/) | Live markets, the options volatility desk and the verified track record. Read-only: it places no orders. |
+| **Live demo** | Open **[alijaipuri.github.io/tessera](https://alijaipuri.github.io/tessera/?v=6)** | Live prices in your browser, the published track record, calibration and the self-improvement history. Nothing to install. |
 | **In your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/alijaipuri/tessera?quickstart=1) | GitHub builds Tessera on a cloud machine, trains on the last 21 days of six markets (about 5 minutes) and opens the terminal. Markets start out unvalidated, so it watches until a model earns the right to trade. Free within GitHub's monthly Codespaces allowance. |
 | **From source** | [Quickstart](#quickstart) below, or Docker | Everything, including accounts for sharing it with others. |
 
@@ -63,6 +84,8 @@ Everything runs on **real, live data**. Nothing is synthetic except the HFT simu
 | **Self-improvement** | Champion/challenger loop: mutated models run **in shadow** on live bars and are promoted only on a Bonferroni-corrected paired bootstrap win. Tick models learn online (RLS + fixed-share ensemble). | the harness's own forecasts |
 | **Microstructure** | 5 venues streamed and clock-corrected: consolidated BBO, cross-venue lead-lag in exchange time, multi-level OFI, learned queue model / microprice, Kyle's λ, VPIN, Hawkes self-excitation, walls, liquidations, block trades | Bybit, Binance perp+spot, OKX, Coinbase WebSockets |
 | **Tick alpha + shadow MM** | 100 ms prequential return model (IC by horizon with CIs, tradability after fees), and a GLFT market maker simulated against the *real* queue with latency | same |
+| **Options desk** | Live implied-vol surface from 1,000+ options: Black-76 implied vols from bid/ask, a **raw-SVI smile per expiry**, the 10Δ/25Δ/ATM desk grid with risk reversals and butterflies, term structure and forward vols, **static-arbitrage checks** (Durrleman butterfly condition, calendar, put-call parity and spread/fly crossings after fees), the **risk-neutral density** (P(price > X at expiry)), dealer gamma by strike, realized vs implied vol | Deribit (Bybit fallback), public |
+| **Pre-trade risk gateway** | Ten independent checks on every live order before it is sent (kill switch, allowlist, stale data, price collar, fat finger, gross exposure, order throttle, duplicates, daily loss), each timed, every decision logged; a daily-loss breach trips the kill switch. Dry-run tester in the UI | live quotes + the book |
 | **Execution** | Smart order routing over live depth (fee-inclusive), Almgren–Chriss calibrated live, capped IOC entries, managed exits, backstop stops, kill switch, implementation shortfall, markouts | Bybit/Binance/Coinbase depth; Bybit demo API |
 | **Strategy lab** | Backtest an idea the way a risk committee would: **Deflated Sharpe, PSR, MinTRL, PBO (CSCV)**, walk-forward, cost sensitivity, IC decay, capacity from the live book. Upload your own signal as CSV. | years of Bybit history + funding |
 | **Forecast arena** | The same scoring engine on non-market forecasts: weather services (by lead time) and prediction-market crowds | Open-Meteo previous-runs, Manifold |
@@ -76,7 +99,7 @@ Everything runs on **real, live data**. Nothing is synthetic except the HFT simu
 ```bash
 pip install -r requirements.txt
 python -m tessera harness backfill --days 35     # ~8 min: history + funding → walk-forward → data/harness/
-python -m tessera serve                         # http://localhost:8000  (press / for the command line, F1–F11 for screens)
+python -m tessera serve                         # http://localhost:8000  (press / for the command line, F1–F12 for screens)
 ```
 
 ---
@@ -129,8 +152,18 @@ produce a best Sharpe of about 1.79. Verdict: **DO NOT DEPLOY**. Funding carry (
 
 ![Micro](docs/img/micro.png)
 
+### Options desk (BTC, Deribit, 16 Dec 2026)
+
+* **1,032 live options across 11 expiries.** The SVI smiles fit the bid/ask mids to **0.2–1.9 vol points RMS**. 25Δ risk reversals sit at **−13 to −20 vol points** (puts bid over calls on every expiry), and ATM vol falls from 85 (1 day) to 61 (9 months).
+* **No static arbitrage:** every fitted smile satisfies Durrleman's condition and total variance rises with maturity. On the raw quotes, 0 of 445 put-call parity pairs and 0 of 772 call-spread and butterfly quotes cross after taker fees (the cheapest parity trade costs about $70–150). That is what a healthy market should show, and it is checked live.
+* **Volatility risk premium:** 30-day ATM implied **69.6** against realized **81.1** over the past 30 days. Options were cheap to recent history that day.
+* The maths is tested: put-call parity, Greeks against finite differences, SVI recovering a known smile, the Gatheral–Jacquier arbitrage example flagged, and a density that integrates to 1 and prices the forward.
+
+![Options desk](docs/img/options.png)
+
 ### Execution
 
+* **Pre-trade risk gateway:** ten checks in about **50 µs** per order. A $50k order 200 bp off the mid is rejected on three counts at once (price collar, fat finger, gross exposure).
 * **SOR**, $1M BTC buy: routed **5.78 bp** all-in (78% Binance perp, 22% Bybit perp) vs 6.11 bp at the best single venue. Coinbase spot's 60 bp taker fee rules it out despite good depth.
 * **Almgren–Chriss**, $5M BTC over 30 min: σ 1.56 bp/√s from live bars, η fitted to the live book walk, γ from Kyle's λ. The frontier runs from TWAP (σ ≈ 37 bp) to front-loaded (σ ≈ 6 bp) for +1.1 bp of expected cost.
 * **Native core:** C++ book **p50 ≈ 42 ns** (the clock-resolution floor on Apple silicon) / p99 208 ns at **15M ops/s**, vs Python 416 ns / 1.1M ops/s.
@@ -175,7 +208,10 @@ implementation (no Calibrain code) that keeps that discipline and extends it in 
 | Notifications | — | alert inbox + Telegram / Discord / Slack push |
 | Portfolio risk | caps | + correlation matrix, BTC beta, VaR (parametric + historical) |
 | Multi-user | — | accounts, roles, invite codes, audit log, read-only public mode |
-| Desktop | Electron app | installable web app (PWA manifest); no Electron bundle |
+| Options & volatility | — | **live SVI vol surface**, desk grid, arbitrage checks, risk-neutral density, dealer gamma |
+| Pre-trade risk controls | kill switch, caps | + **independent risk gateway**: 10 timed checks per order, throttle, price collar, daily-loss auto-kill |
+| Desktop | Electron app | native app for **macOS (Apple Silicon + Intel) and Windows**, one-line checksum-verified installers |
+| Phone | — | **Android app, iOS app** (web install or sideload) and an installable web app |
 
 ---
 
@@ -358,7 +394,7 @@ python -m tessera backtest --suite                   # latency & toxicity sweeps
 
 python -m tessera site                                # refresh the website's snapshot (docs/data/snapshot.json)
 pip install pywebview && python -m tessera app        # the desktop app, from source
-python -m pytest -q                                   # 40 tests
+python -m pytest -q                                   # 53 tests
 ```
 
 **Terminal keys:** `/` command line (`ask SOL`, `lab momentum ETH 60`, `primary evo`, `alerts`, `notify`, `ledger`, `risk`, `config`, `keys`, `universe`, `run <label>`, `report`, `kill`),
@@ -419,6 +455,9 @@ Put HTTPS in front of it (Caddy or nginx) before exposing it beyond your machine
 * Headline sentiment uses a transparent lexicon, not a language model. It is a baseline, and its IC isn't significant yet.
 * The forecast ledger proves nothing on its own machine (a chain can be rebuilt end to end). It proves no later edits only once the head hash is published somewhere you don't control.
 * The C++ median is at the clock-resolution floor (~42 ns on Apple silicon); throughput is the more reliable number.
+* **Options desk:** Black-76 with zero rates (true for these coin-settled venues, approximate otherwise). The risk-neutral density includes the risk premium traders pay, so it is not a forecast. Dealer gamma assumes dealers are long calls and short puts; the real split is not public. Quotes are 20-second snapshots, not a streaming book.
+* **Risk gateway:** it sits in front of the harness's own orders. Orders typed directly on the exchange's website don't pass through it.
+* **Apps:** the desktop builds are ad-hoc signed, not notarized (that needs a paid Apple Developer ID), so a browser download warns once; the one-line installer doesn't. The iPhone app installs from Safari or by sideloading, because publishing to the App Store also needs a paid Apple account. The phone app is read-only.
 
 **HFT Lab**
 
@@ -437,7 +476,11 @@ Put HTTPS in front of it (Caddy or nginx) before exposing it beyond your machine
 - [x] Hawkes order flow calibrated to real trades (done, live)
 - [ ] Queue-position backtester directly on historical ITCH / Bybit L2 replays
 - [ ] Reinforcement-learning market maker benchmarked against GLFT in the shadow simulator
-- [ ] Options surface (Deribit) and a volatility-forecast desk
+- [x] Options surface (Deribit): SVI smiles, arbitrage checks, risk-neutral density (done, live)
+- [x] Pre-trade risk gateway (done)
+- [x] Android and iOS apps (done)
+- [ ] Volatility forecasting (HAR-RV / GARCH) scored against implied vol
+- [ ] App Store / notarized builds once an Apple Developer ID is available
 
 ## References
 

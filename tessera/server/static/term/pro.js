@@ -159,6 +159,7 @@ SCREENS.exec = async function () {
         <div class="form" style="margin-top:10px"><button class="btn ${ex.auto ? "danger" : ""}" id="exAuto" ${ex.configured ? "" : "disabled"}>${ex.auto ? "Turn AUTO-TRADE off" : "Turn AUTO-TRADE on"}</button><button class="btn ghost" id="exTest" ${ex.configured ? "" : "disabled"}>Test connection</button>
         <span class="dim" style="font-size:11px">Entry: IOC limit capped ${S.state?.config?.max_entry_slip_bps ?? 10}bp past the decision price · exchange backstop stop at 1.5× bracket · managed stop exits chase with reduce-only IOC · KILL cancels and flattens.</span></div>
         ${(ex.fills || []).length ? `<table class="data" style="margin-top:10px"><tr><th class="l">Time</th><th class="l">Symbol</th><th class="l">Action</th><th>Qty</th><th>Price</th><th>Slip</th><th>Latency</th></tr>${ex.fills.map((f) => `<tr><td class="l">${utc(f.t, true)}</td><td class="l">${f.symbol}</td><td class="l">${f.action}</td><td>${f.qty}</td><td>${fmtPx(f.price)}</td><td>${f.slip_bps != null ? bp(f.slip_bps) : "—"}</td><td>${f.latency_ms != null ? f2(f.latency_ms, 0) + "ms" : "—"}</td></tr>`).join("")}</table>` : ""}`)}
+      ${card("c12", `Pre-trade risk gateway <span class="dim" style="font:11px var(--sans)">· every live order passes these checks before it is sent</span>`, `<div id="gwBox"><div class="loading">Loading the gateway…</div></div>`)}
       ${card("c6", "Smart order router · live depth", `<div class="form"><label>Coin<select id="soC">${["BTC", "ETH", "SOL"].map((x) => `<option ${x === P.sor.coin ? "selected" : ""}>${x}</option>`).join("")}</select></label><label>Side<select id="soS"><option value="1" ${P.sor.side > 0 ? "selected" : ""}>Buy</option><option value="-1" ${P.sor.side < 0 ? "selected" : ""}>Sell</option></select></label><label>Notional $<input id="soU" value="${P.sor.usd}" size="10"></label><button class="btn" id="soGo">Route</button></div>
         ${sor.error ? `<div class="banner">${sor.error}</div>` : `<div class="kgrid" style="margin-top:10px"><div><div class="k">Routed cost (fees incl.)</div><div class="v">${bp(sor.routed_cost_bps, 2)}</div><div class="s">vs mid ${fmtPx(sor.ref_mid)}</div></div><div><div class="k">Saving vs best single venue</div><div class="v up">${bp(sor.saving_vs_best_single_bps, 2)}</div><div class="s">$${fmtBig((sor.saving_vs_best_single_bps || 0) * 1e-4 * sor.usd)} on this ticket</div></div></div>
         <table class="data" style="margin-top:8px"><tr><th class="l">Venue</th><th>Allocation</th><th>Impact</th><th>Fee</th><th>All-in alone</th></tr>${Object.entries(sor.single_venue).map(([k, v]) => `<tr><td class="l">${v.label}</td><td>${sor.allocation[k] ? pct(sor.allocation[k].pct, 1) : "—"}</td><td>${bp(v.impact_bps, 2)}</td><td>${v.fee_bps}bp</td><td>${v.cost_bps != null ? bp(v.cost_bps, 2) : "can't fill"}</td></tr>`).join("")}</table><div class="note">${sor.note}</div>`}`)}
@@ -169,6 +170,7 @@ SCREENS.exec = async function () {
       ${card("c12", "Native core · C++ order book vs Python, same 300k-message stream", bench ? `<div class="kgrid"><div><div class="k">C++ median / p99 / p99.9</div><div class="v">${f2(bench.cpp.p50, 0)} / ${f2(bench.cpp.p99, 0)} / ${f2(bench.cpp["p99.9"], 0)} ns</div><div class="s">${f2(bench.cpp.throughput_mops, 1)}M ops/s (incl. timing)</div></div><div><div class="k">Python median / p99</div><div class="v">${f2(bench.python.p50, 0)} / ${f2(bench.python.p99, 0)} ns</div><div class="s">${f2(bench.python.throughput_mops, 2)}M ops/s</div></div><div><div class="k">Speed-up (median)</div><div class="v up">${f2(bench.speedup_median, 1)}×</div><div class="s">final BBO agrees: ${bench.final_bbo_agrees ? "yes" : "NO"}</div></div><div><div class="k">Design</div><div class="v" style="font-size:12px">flat tick array · intrusive FIFO · open-addressing id map</div><div class="s">zero allocation on the hot path · ${bench.compiler}</div></div></div>
         <table class="data" style="margin-top:8px"><tr><th class="l">Op</th><th>C++ p50</th><th>C++ p99</th><th>Python p50</th><th>Python p99</th></tr>${Object.entries(bench.by_kind).map(([k, v]) => `<tr><td class="l">${k}</td><td>${f2(v.cpp.p50, 0)}ns</td><td>${f2(v.cpp.p99, 0)}ns</td><td>${f2(v.python.p50, 0)}ns</td><td>${f2(v.python.p99, 0)}ns</td></tr>`).join("")}</table><div class="note">${bench.note}</div>` : `<div class="loading">Benchmarking (≈20s)…</div>`)}
     </div>`;
+  window.renderGateway?.();
   $("exKeys").onclick = keysDialog;
   if ($("exAuto")) $("exAuto").onclick = async () => { if (!ex.auto && !confirm(`Turn AUTO-TRADE on? Harness trades will be sent to Bybit ${ex.venue} (demo funds).`)) return; const r = await post("config", { auto: !ex.auto }); if (r.error) alert(r.error); SCREENS.exec(); };
   if ($("exTest")) $("exTest").onclick = async () => { const r = await post("exec/test", {}).catch((e) => ({ error: e.message })); alert(r.error ? "Connection failed: " + r.error : `Connected · equity ${usd(r.equity)}`); SCREENS.exec(); };
@@ -354,7 +356,7 @@ async function askDialog(sym) {
 }
 
 // ================================================================ command line & keys
-const CMDS = [["ask SOL", "forecast any Bybit perp now, with probes"], ["sym ETH", "open a symbol on Markets"], ["eval · valid · trades · models · news", "harness screens (F2–F6)"], ["micro BTC · alpha ETH · exec · lab · arena · learn", "desk screens (F7–F11)"],
+const CMDS = [["ask SOL", "forecast any Bybit perp now, with probes"], ["sym ETH", "open a symbol on Markets"], ["eval · valid · trades · models · news", "harness screens (F2–F6)"], ["micro BTC · alpha ETH · exec · lab · arena · options · learn", "desk screens (F7–F12)"],
   ["lab momentum SOL 60", "backtest a family on a symbol and bar size"], ["primary evo", "logit · gbm · ens · evo"], ["explore on|off", "explore mode"], ["config", "strategy settings / new run"], ["keys", "demo / testnet API keys"], ["universe", "choose traded symbols"],
   ["run <label>", "start a new run"], ["report", "download the Markdown report"], ["alerts · notify", "alert inbox · push to Telegram / Discord"], ["ledger · risk", "forecast ledger · portfolio risk"], ["kill · unkill", "kill switch"]];
 function openCmd() { $("cmd").classList.add("on"); $("cmdIn").value = ""; $("cmdOut").innerHTML = `<div class="hint">${CMDS.map(([c, d]) => `<code>${c}</code><span>${d}</span>`).join("")}</div>`; $("cmdIn").focus(); }
@@ -368,7 +370,8 @@ $("cmdIn").onkeydown = async (e) => {
   switch ((c || "").toLowerCase()) {
     case "ask": return askDialog(arg || S.sym);
     case "sym": case "s": show("markets"); return select(u(arg));
-    case "eval": case "valid": case "trades": case "models": case "news": case "exec": case "arena": case "learn": case "log": case "markets": return show(c.toLowerCase());
+    case "eval": case "valid": case "trades": case "models": case "news": case "exec": case "arena": case "options": case "learn": case "log": case "markets": return show(c.toLowerCase());
+    case "opt": case "vol": return show("options");
     case "micro": case "alpha": if (arg) P[c.toLowerCase() + "Coin"] = arg.toUpperCase(); return show(c.toLowerCase());
     case "lab": if (rest[0]) P.labForm.family = rest[0]; if (rest[1]) P.labForm.symbol = u(rest[1]); if (rest[2]) P.labForm.interval = rest[2]; if (rest[0]) labRunSoon(); else show("lab"); return;
     case "primary": return control({ primary: arg.toLowerCase() });
@@ -387,7 +390,7 @@ $("cmdIn").onkeydown = async (e) => {
     default: openCmd(); $("cmdOut").insertAdjacentHTML("afterbegin", `<div class="down" style="margin-bottom:6px">Unknown command “${c}”.</div>`);
   }
 };
-const FK = { F1: "markets", F2: "eval", F3: "valid", F4: "trades", F5: "models", F6: "news", F7: "micro", F8: "alpha", F9: "exec", F10: "lab", F11: "arena" };
+const FK = { F1: "markets", F2: "eval", F3: "valid", F4: "trades", F5: "models", F6: "news", F7: "micro", F8: "alpha", F9: "exec", F10: "lab", F11: "arena", F12: "options" };
 document.addEventListener("keydown", (e) => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   if (FK[e.key]) { e.preventDefault(); show(FK[e.key]); return; }

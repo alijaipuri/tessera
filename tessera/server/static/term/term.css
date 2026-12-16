@@ -337,3 +337,13 @@ html:not([data-role="admin"]) #exKeys, html:not([data-role="admin"]) #drawerCfg 
 #firstrun .gerr { color: #e48a82; font-size: 12.5px; line-height: 1.55; align-self: flex-start; }
 #firstrun .alt { color: var(--text-3); font-size: 12px; align-self: flex-start; }
 #firstrun .gfoot { color: var(--text-3); font-size: 10.5px; margin-top: 26px; letter-spacing: .03em; text-align: center; }
+
+/* options desk */
+.rep .bar select.sel { background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--r); padding: 3px 8px; font: 11px var(--mono); align-self: center; }
+.big { font: 500 26px var(--serif); color: var(--brass-2); }
+table.data tr.sel td { background: var(--panel-2); }
+table.data tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--brass); }
+table.chain td.k, table.chain th.k { text-align: center; color: var(--brass-2); background: var(--panel-2); font-weight: 500; }
+table.chain td.itm { background: rgba(79,139,224,.06); }
+table.chain th { text-align: right; }
+.sub-h { margin: 0 0 10px; font: 500 11px var(--sans); color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; }

@@ -1,0 +1,251 @@
+name: apps
+
+# Builds every app from one commit and tests each one:
+#   desktop  macOS (Apple Silicon + Intel) and Windows, checked with --selftest
+#   android  APK, then installed on an emulator: every tab opened, screenshotted, console checked
+#   ios      simulator build launched on an iPhone simulator (every tab screenshotted) + an unsigned .ipa
+# A version tag (v*) publishes everything to a GitHub Release. Pushes to main that touch the apps run the
+# same builds and tests without releasing, and push the screenshots to the `ci-shots` branch.
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: ["mobile/**", "docs/app/**", "desktop/**", "tessera/**", ".github/workflows/apps.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: mac-arm64, extras: numba }
+          - { os: macos-15-intel, name: mac-x64, extras: "" }          # no Intel-mac wheels for llvmlite: numba is optional
+          - { os: windows-latest, name: win-x64, extras: numba }
+    runs-on: ${{ matrix.os }}
+    env:
+      HAS_APPLE: ${{ secrets.APPLE_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pywebview pyinstaller ${{ matrix.extras }}
+      - name: Native order book (macOS)
+        if: runner.os == 'macOS'
+        run: clang++ -O3 -std=c++17 -shared -fPIC -o tessera/native/libpbook.dylib tessera/native/book.cpp
+      - name: Native order book (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) {
+            choco install mingw -y --no-progress
+            $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;C:\tools\mingw64\bin;$env:PATH"
+          }
+          g++ -O3 -std=c++17 -shared -static -o tessera/native/libpbook.dll tessera/native/book.cpp
+      - name: Build app
+        run: pyinstaller --noconfirm --clean desktop/tessera.spec
+      - name: Selftest (macOS)
+        if: runner.os == 'macOS'
+        run: dist/Tessera.app/Contents/MacOS/Tessera --selftest
+      - name: Selftest (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\Tessera\Tessera.exe -ArgumentList "--selftest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "selftest failed with exit code $($p.ExitCode)" }
+      # Runs only once an Apple Developer ID is added as repository secrets (APPLE_CERT_P12 = base64 of the
+      # Developer ID Application .p12, APPLE_CERT_PASSWORD, APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD).
+      # Then macOS opens the app with no warning at all.
+      - name: Sign and notarize (macOS, with a Developer ID)
+        if: runner.os == 'macOS' && env.HAS_APPLE == 'true'
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          KC="$RUNNER_TEMP/sign.keychain-db"; KP=$(openssl rand -hex 16)
+          echo "$APPLE_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC" >/dev/null
+          security list-keychain -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          ID=$(security find-identity -v -p codesigning "$KC" | grep "Developer ID Application" | head -1 | awk '{print $2}')
+          codesign --force --deep --options runtime --timestamp --entitlements desktop/entitlements.plist --sign "$ID" dist/Tessera.app
+          codesign --verify --deep --strict dist/Tessera.app
+          ditto -c -k --keepParent dist/Tessera.app "$RUNNER_TEMP/notarize.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple dist/Tessera.app
+          dist/Tessera.app/Contents/MacOS/Tessera --selftest
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p out dmg
+          ditto -c -k --sequesterRsrc --keepParent dist/Tessera.app "out/Tessera-${{ matrix.name }}.zip"
+          cp -R dist/Tessera.app dmg/
+          ln -s /Applications dmg/Applications
+          for i in 1 2 3 4; do
+            hdiutil create -volname "Tessera" -srcfolder dmg -ov -format UDZO -fs HFS+ "out/Tessera-${{ matrix.name }}.dmg" && break
+            echo "hdiutil busy, retrying"; sleep 8
+          done
+          test -f "out/Tessera-${{ matrix.name }}.dmg"
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          $v = python -c "import tessera; print(tessera.__version__)"
+          & $iscc "/DAppVersion=$v" desktop\tessera.iss
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item dist\Tessera-win-x64.exe out\
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tessera-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.TESSERA_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Bundle the web app
+        run: |
+          W=mobile/android/app/src/main/assets/www
+          rm -rf "$W" && mkdir -p "$W"
+          cp -R docs/app/. "$W/"
+          cp docs/data/snapshot.json "$W/snapshot.json"
+      - name: Release signing key
+        if: env.HAS_KEY == 'true'
+        run: |
+          echo "${{ secrets.TESSERA_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "TESSERA_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          echo "TESSERA_KEYSTORE_PASSWORD=${{ secrets.TESSERA_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+      - name: Build APK
+        run: |
+          V=$(python3 -c "import re; print(re.search(r'__version__ = \"(.+?)\"', open('tessera/__init__.py').read()).group(1))")
+          export TESSERA_VERSION="$V"
+          export TESSERA_VERSION_CODE=$(python3 -c "a, b, c = '$V'.split('.'); print(int(a) * 10000 + int(b) * 100 + int(c))")
+          gradle -p mobile/android assembleRelease --no-daemon --stacktrace
+          mkdir -p out
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk out/Tessera-android.apk
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs out/Tessera-android.apk
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging out/Tessera-android.apk | head -3
+      - uses: actions/upload-artifact@v4
+        with: { name: Tessera-android, path: out/Tessera-android.apk, if-no-files-found: error }
+
+  android-test:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: Tessera-android, path: apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on an Android 14 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash mobile/tools/android-smoke.sh apk/Tessera-android.apk shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-android, path: shots, if-no-files-found: warn }
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tools
+        run: brew install xcodegen
+      - name: Bundle the web app and generate the project
+        run: |
+          rm -rf mobile/ios/www && mkdir -p mobile/ios/www
+          cp -R docs/app/. mobile/ios/www/
+          cp docs/data/snapshot.json mobile/ios/www/snapshot.json
+          V=$(python3 -c "import re; print(re.search(r'__version__ = \"(.+?)\"', open('tessera/__init__.py').read()).group(1))")
+          sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$V\"/" mobile/ios/project.yml
+          cd mobile/ios && xcodegen generate
+      - name: Build for the simulator
+        run: |
+          cd mobile/ios
+          xcodebuild -project Tessera.xcodeproj -scheme Tessera -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -5
+      - name: Run on an iPhone simulator
+        run: bash mobile/tools/ios-smoke.sh mobile/ios/build/sim/Build/Products/Release-iphonesimulator/Tessera.app shots
+      - name: Build for devices (unsigned .ipa)
+        run: |
+          cd mobile/ios
+          xcodebuild -project Tessera.xcodeproj -scheme Tessera -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO build | tail -5
+          rm -rf Payload && mkdir Payload
+          cp -R build/dev/Build/Products/Release-iphoneos/Tessera.app Payload/
+          mkdir -p ../../out && zip -qry ../../out/Tessera-ios-unsigned.ipa Payload
+          ls -la ../../out
+      - uses: actions/upload-artifact@v4
+        with: { name: Tessera-ios, path: out/Tessera-ios-unsigned.ipa, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-ios, path: shots, if-no-files-found: warn }
+
+  # Screenshots from the emulator and simulator, readable without signing in: the `ci-shots` branch.
+  shots:
+    needs: [android-test, ios]
+    if: always() && github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: shots-*, path: shots, merge-multiple: true }
+      - name: Publish to the ci-shots branch
+        run: |
+          cd shots && ls -la
+          git init -q -b ci-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "Screenshots from the app smoke tests of ${GITHUB_SHA}." > README.md
+          git add -A && git commit -qm "smoke-test screenshots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-shots
+
+  release:
+    needs: [desktop, android, android-test, ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { pattern: Tessera-*, path: artifacts, merge-multiple: true }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la artifacts
+          (cd artifacts && sha256sum * > SHA256SUMS.txt)
+          gh release create "${GITHUB_REF_NAME}" artifacts/* --title "Tessera ${GITHUB_REF_NAME#v}" --notes-file desktop/RELEASE_NOTES.md

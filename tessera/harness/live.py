@@ -75,6 +75,10 @@ class LiveEngine:
         self._last_save = time.time()
         self._last_funding = 0.0
         self.executor = None
+        from ..riskgate import Gateway
+        self.gate = Gateway(on_breach=self._gate_breach)
+        self.gate.context = self._gate_ctx
+        self._breach = None
         from .ledger import Ledger
         self.ledger = Ledger()
         try:
@@ -162,6 +166,7 @@ class LiveEngine:
             self._log("info", f"Catch-up: {added} bars since last run")
         with self.lock:
             self.h.executor = self.executor
+            self.h.gate = self.gate
         self._log("info", "Live forward test started: Bybit public data, "
                           + ("paper execution" if not (self.executor and self.executor.auto) else "venue execution"))
 
@@ -189,12 +194,30 @@ class LiveEngine:
                 except Exception:  # noqa: BLE001
                     pass
             self.bars_live += self._advance(panel, live_quotes=lq)
+        if self._breach:
+            why, self._breach = self._breach, None
+            if not self.h.killed:
+                self.control(kill=True)
+                self._log("warn", "Risk gateway tripped the kill switch: " + why)
         if self.executor and self.executor.client.configured and now % 60_000 < self.poll_s * 1000:
             self.executor.refresh()
         if time.time() - self._last_save > 900:
             with self.lock:
                 save_state(self.h)
             self._last_save = time.time()
+
+    # ---------------------------------------------------------------- risk gateway
+    def _gate_breach(self, why):
+        self._breach = why                       # acted on after the bar loop, never mid-iteration
+
+    def _gate_ctx(self, s):
+        h = self.h
+        last = {k: (q.get("last") or 0) for k, q in self.quotes.items()}
+        gross = sum(abs(p.qty * (last.get(p.symbol) or p.entry)) for p in h.positions.values())
+        return {"killed": h.killed, "universe": set(h.syms), "quote": self.quotes.get(s),
+                "quote_age_s": (time.time() * 1000 - self.last_poll) / 1000 if self.last_poll else None,
+                "equity": h._equity(len(h.ts) - 1), "gross_notional": gross,
+                "day_pnl": h.day_pnl, "day_start_equity": getattr(h, "day_start_equity", None)}
 
     # ---------------------------------------------------------------- control
     def control(self, kill=None, mode=None, primary=None, auto=None, config=None, new_run=None) -> dict:

@@ -260,3 +260,49 @@ function drawDepth(canvas, book) {
 // ------------------------------------------------------------------ formatting shared with term.js
 function fmtPx(v) { if (v == null || !isFinite(v)) return "—"; const a = Math.abs(v); const d = a >= 1000 ? 2 : a >= 100 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 5 : 7; return v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function fmtBig(v) { if (v == null) return "—"; const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + "B" : a >= 1e6 ? (v / 1e6).toFixed(1) + "M" : a >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v.toFixed(0); }
+
+// ------------------------------------------------------------------ XY chart: each series has its own x (smiles, densities)
+class XY {
+  constructor(canvas, o) {
+    this.c = canvas; this.o = Object.assign({ p: { l: 52, r: 14, t: 10, b: 24 }, yFmt: (v) => v.toFixed(2), xFmt: (v) => v, refs: [], zeroY: false }, o);
+    this.s = []; this.hx = null; charts.push(this);
+    hover(canvas, (mx, my, e) => { this.hx = mx; this.draw(); if (mx == null || !this.X) return hideTip();
+      const xv = this.Xi(mx); let h = `<div class="tt">${(this.o.tipX || this.o.xFmt)(xv)}</div>`, any = false;
+      for (const s of this.s) { const pt = this.near(s, xv); if (pt) { any = true; h += tipRow(s.color, s.label, pt.length > 2 ? this.o.yFmt(pt[1]) + " – " + this.o.yFmt(pt[2]) : this.o.yFmt(pt[1])); } }
+      any ? showTip(h, e.clientX, e.clientY) : hideTip(); });
+  }
+  isConnected() { return this.c.isConnected && this.c.offsetParent !== null; }
+  set(series) { this.s = series; this.draw(); return this; }
+  near(s, xv) { let b = null, d = Infinity; for (const p of s.pts) { const dd = Math.abs(p[0] - xv); if (dd < d) { d = dd; b = p; } }
+    return b && this.X && Math.abs(this.X(b[0]) - this.X(xv)) < (s.kind === "line" ? 12 : 8) ? b : null; }
+  draw() {
+    const { ctx, w, h } = fitCanvas(this.c), o = this.o, p = o.p;
+    const all = this.s.flatMap((s) => s.pts.flatMap((q) => (q.length > 2 ? [[q[0], q[1]], [q[0], q[2]]] : [q]))).filter((q) => q[1] != null && isFinite(q[1]));
+    if (!all.length) { ctx.fillStyle = COL.t3; ctx.font = SFONT; ctx.textAlign = "center"; ctx.fillText(o.empty || "no data yet", w / 2, h / 2); return; }
+    let xl = o.xlo ?? Math.min(...all.map((q) => q[0])), xh = o.xhi ?? Math.max(...all.map((q) => q[0]));
+    let lo = Math.min(...all.map((q) => q[1])), hi = Math.max(...all.map((q) => q[1]));
+    if (o.zeroY) lo = Math.min(lo, 0);
+    if (hi - lo < 1e-12) { hi += 1; lo -= 1; } const pad = (hi - lo) * 0.08; hi += pad; if (!o.zeroY || lo < 0) lo -= pad;
+    const X = (v) => p.l + ((v - xl) / (xh - xl || 1)) * (w - p.l - p.r); this.X = X; this.Xi = (px) => xl + ((px - p.l) / (w - p.l - p.r)) * (xh - xl);
+    const Y = frame(ctx, w, h, p, lo, hi, o.yFmt);
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = COL.t3;
+    for (const t of ticks(xl, xh, Math.max(2, Math.floor((w - p.l) / 110)))) ctx.fillText(o.xFmt(t), X(t), h - p.b + 7);
+    ctx.save(); ctx.beginPath(); ctx.rect(p.l, p.t, w - p.l - p.r, h - p.t - p.b); ctx.clip();
+    for (const r of o.refs) { if (r.x < xl || r.x > xh) continue; ctx.strokeStyle = r.color || COL.t3; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(r.x), p.t); ctx.lineTo(X(r.x), h - p.b); ctx.stroke(); ctx.setLineDash([]);
+      if (r.label) { ctx.fillStyle = COL.t2; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(r.label, X(r.x) + 4, p.t + 2); } }
+    for (const s of this.s) {
+      const pts = s.pts.filter((q) => q[1] != null && isFinite(q[1]));
+      if (s.kind === "area" || s.kind === "line") {
+        ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))));
+        if (s.kind === "area" && pts.length) { ctx.lineTo(X(pts[pts.length - 1][0]), Y(Math.max(lo, 0))); ctx.lineTo(X(pts[0][0]), Y(Math.max(lo, 0))); ctx.closePath();
+          ctx.fillStyle = rgba(s.color, 0.16); ctx.fill(); ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); }
+        ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dash ? [5, 4] : []); ctx.lineJoin = "round"; ctx.stroke(); ctx.setLineDash([]);
+      } else if (s.kind === "range") {             // vertical bid-ask whiskers: pts = [x, lo, hi]
+        ctx.strokeStyle = rgba(s.color, 0.7); ctx.lineWidth = 1.5;
+        for (const q of s.pts) if (q[1] != null && q[2] != null) { ctx.beginPath(); ctx.moveTo(X(q[0]), Y(q[1])); ctx.lineTo(X(q[0]), Y(q[2])); ctx.stroke(); }
+      } else for (const q of pts) dotAt(ctx, X(q[0]), Y(q[1]), s.r || 3, s.color);
+    }
+    if (this.hx != null && this.hx >= p.l && this.hx <= w - p.r) { ctx.strokeStyle = COL.t3; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(this.hx, p.t); ctx.lineTo(this.hx, h - p.b); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+}
