@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    paths-ignore: ["docs/live.json"]      # the hosted-terminal link updates itself; no need to re-test
   pull_request:
 permissions:
   contents: read
